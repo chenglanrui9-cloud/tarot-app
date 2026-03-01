@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘塔罗 Mystical Tarot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== 全局样式 ==================== */
+        :root {
+            --gold: #c9a962;
+            --gold-light: #d4b978;
+            --gold-dark: #a68b4b;
+            --black: #000000;
+            --black-soft: #0a0a0a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            background: var(--black);
+            color: var(--gold);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            font-weight: 300;
+            letter-spacing: 0.03em;
+        }
+
+        /* 背景图案层 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(201, 169, 98, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(201, 169, 98, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(201, 169, 98, 0.02) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 背景网格纹理 */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(201, 169, 98, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201, 169, 98, 0.02) 1px, transparent 1px);
+            background-size: 100px 100px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 语言切换按钮 */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 5px;
+        }
+
+        .lang-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--gold-dark);
+            color: var(--gold-dark);
+            font-family: inherit;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .lang-btn.active {
+            background: var(--gold);
+            color: var(--black);
+            border-color: var(--gold);
+        }
+
+        /* SVG 装饰元素容器 */
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .decoration {
+            position: absolute;
+            opacity: 0.15;
+        }
+
+        /* 闪烁星星动画 */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: sparkle 3s ease-in-out infinite;
+        }
+
+        .sparkle:nth-child(odd) {
+            animation-delay: 0s;
+        }
+
+        .sparkle:nth-child(even) {
+            animation-delay: 1.5s;
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: 0.2;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        }
+
+        /* 流星动画 */
+        .shooting-star {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0;
+            animation: shooting 8s ease-in-out infinite;
+        }
+
+        .shooting-star:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .shooting-star:nth-child(2) {
+            animation-delay: 4s;
+        }
+
+        @keyframes shooting {
+            0% {
+                opacity: 0;
+                transform: translateX(0) translateY(0);
+            }
+            5% {
+                opacity: 1;
+            }
+            15% {
+                opacity: 0;
+                transform: translateX(-200px) translateY(200px);
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* 光晕脉冲 */
+        .glow-pulse {
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                opacity: 0.03;
+            }
+            50% {
+                opacity: 0.06;
+            }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 20px 40px;
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .header-svg {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            opacity: 0.6;
+        }
+
+        .title {
+            font-size: 2.8rem;
+            font-weight: 300;
+            letter-spacing: 0.4em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .title-cn {
+            font-size: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 0.8em;
+            opacity: 0.8;
+        }
+
+        /* 分隔线 SVG */
+        .divider {
+            text-align: center;
+            margin: 40px auto;
+            opacity: 0.4;
+        }
+
+        .divider svg {
+            width: 200px;
+            height: 20px;
+        }
+
+        /* 阶段容器 */
+        .stage {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .stage.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* ==================== 欢迎页面 ==================== */
+        .welcome-content {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            opacity: 0.5;
+        }
+
+        .welcome-text {
+            font-size: 1.1rem;
+            line-height: 2;
+            margin-bottom: 40px;
+            opacity: 0.85;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .input-group {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 18px 24px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--gold-dark);
+            color: var(--gold);
+            font-size: 1.05rem;
+            font-family: inherit;
+            font-weight: 300;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-bottom-color: var(--gold);
+        }
+
+        .question-input::placeholder {
+            color: var(--gold-dark);
+            opacity: 0.5;
+        }
+
+        .btn {
+            padding: 16px 50px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-size: 0.95rem;
+            font-family: inherit;
+            letter-spacing: 0.3em;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            font-weight: 300;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 1px solid var(--gold);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .btn:hover {
+            background: var(--gold);
+            color: var(--black);
+        }
+
+        .btn:hover::before {
+            opacity: 1;
+            transform: translate(4px, 4px);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn:disabled:hover {
+            background: transparent;
+            color: var(--gold);
+        }
+
+        /* ==================== 聊天界面 ==================== */
+        .chat-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.3rem;
+            letter-spacing: 0.5em;
+            margin-bottom: 30px;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+
+        .section-title-cn {
+            font-size: 0.9rem;
+            letter-spacing: 0.6em;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .chat-messages {
+            min-height: 250px;
+            max-height: 450px;
+            overflow-y: auto;
+            margin-bottom: 25px;
+            padding-right: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 2px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--gold-dark);
+        }
+
+        .message {
+            margin-bottom: 25px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.ai {
+            text-align: left;
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-content {
+            display: inline-block;
+            padding: 18px 24px;
+            border: 1px solid var(--gold-dark);
+            max-width: 85%;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .message.ai .message-content {
+            text-align: left;
+            border-left: 2px solid var(--gold);
+        }
+
+        .message.user .message-content {
+            border-right: 2px solid var(--gold);
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--gold-dark);
+            color: var(--gold);
+            font-size: 1rem;
+            font-family: inherit;
+            font-weight: 300;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-bottom-color: var(--gold);
+        }
+
+        .send-btn {
+            padding: 14px 35px;
+            background: transparent;
+            border: 1px solid var(--gold-dark);
+            color: var(--gold);
+            font-family: inherit;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 300;
+        }
+
+        .send-btn:hover {
+            border-color: var(--gold);
+        }
+
+        /* ==================== 洗牌动画 ==================== */
+        .shuffling-container {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .shuffling-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            opacity: 0.4;
+            animation: rotate 8s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .shuffling-text {
+            font-size: 1.2rem;
+            letter-spacing: 0.4em;
+            margin-bottom: 40px;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .cards-container {
+            position: relative;
+            width: 300px;
+            height: 180px;
+            margin: 0 auto;
+        }
+
+        .card-back {
+            position: absolute;
+            width: 90px;
+            height: 130px;
+            background: var(--black);
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+        }
+
+        .card-back svg {
+            width: 60px;
+            height: 60px;
+            opacity: 0.6;
+        }
+
+        .card-back:nth-child(1) { animation: shuffle1 2s ease-in-out infinite; }
+        .card-back:nth-child(2) { animation: shuffle2 2s ease-in-out infinite 0.25s; }
+        .card-back:nth-child(3) { animation: shuffle3 2s ease-in-out infinite 0.5s; }
+        .card-back:nth-child(4) { animation: shuffle4 2s ease-in-out infinite 0.75s; }
+        .card-back:nth-child(5) { animation: shuffle5 2s ease-in-out infinite 1s; }
+
+        @keyframes shuffle1 {
+            0%, 100% { transform: translate(-60px, -25px) rotate(-8deg); }
+            50% { transform: translate(60px, 25px) rotate(8deg); }
+        }
+
+        @keyframes shuffle2 {
+            0%, 100% { transform: translate(60px, -15px) rotate(12deg); }
+            50% { transform: translate(-60px, 15px) rotate(-12deg); }
+        }
+
+        @keyframes shuffle3 {
+            0%, 100% { transform: translate(0, 35px) rotate(-4deg); }
+            50% { transform: translate(0, -35px) rotate(4deg); }
+        }
+
+        @keyframes shuffle4 {
+            0%, 100% { transform: translate(-75px, 5px) rotate(15deg); }
+            50% { transform: translate(75px, -5px) rotate(-15deg); }
+        }
+
+        @keyframes shuffle5 {
+            0%, 100% { transform: translate(70px, -30px) rotate(-6deg); }
+            50% { transform: translate(-70px, 30px) rotate(6deg); }
+        }
+
+        /* ==================== 翻牌展示 ==================== */
+        .cards-reveal-container {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .cards-display {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .card-wrapper {
+            perspective: 1000px;
+            width: 160px;
+            height: 240px;
+        }
+
+        .tarot-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s ease;
+        }
+
+        .tarot-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: var(--black);
+        }
+
+        .card-front {
+            border: 1px solid var(--gold);
+            transform: rotateY(0deg);
+        }
+
+        .card-front svg {
+            width: 50px;
+            height: 50px;
+            opacity: 0.5;
+        }
+
+        .card-back-face {
+            border: 1px solid var(--gold);
+            transform: rotateY(180deg);
+            padding: 12px;
+        }
+
+        .card-back-face.reversed {
+            transform: rotateY(180deg) rotateZ(180deg);
+        }
+
+        .card-position {
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            opacity: 0.5;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .card-name {
+            font-size: 1.1rem;
+            font-weight: 400;
+            margin-bottom: 4px;
+            text-align: center;
+            letter-spacing: 0.1em;
+        }
+
+        .card-name-en {
+            font-size: 0.8rem;
+            opacity: 0.5;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .card-orientation {
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            margin-bottom: 10px;
+            letter-spacing: 0.15em;
+        }
+
+        .card-orientation.upright {
+            border: 1px solid var(--gold);
+        }
+
+        .card-orientation.reversed {
+            border: 1px solid var(--gold-dark);
+            opacity: 0.7;
+        }
+
+        .card-keywords {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            text-align: center;
+            line-height: 1.6;
+            letter-spacing: 0.05em;
+        }
+
+        .card-imagery {
+            display: none;
+        }
+
+        .continue-btn {
+            margin-top: 20px;
+        }
+
+        /* ==================== 最终解读 ==================== */
+        .reading-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .reading-section {
+            margin-bottom: 35px;
+            padding: 30px;
+            border: 1px solid var(--gold-dark);
+            animation: fadeInUp 0.8s ease forwards;
+            opacity: 0;
+            position: relative;
+        }
+
+        .reading-section::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px solid var(--gold-dark);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .reading-section:nth-child(1) { animation-delay: 0.2s; }
+        .reading-section:nth-child(2) { animation-delay: 0.5s; }
+        .reading-section:nth-child(3) { animation-delay: 0.8s; }
+        .reading-section:nth-child(4) { animation-delay: 1.1s; }
+        .reading-section:nth-child(5) { animation-delay: 1.4s; }
+
+        .reading-section.visible {
+            opacity: 1;
+        }
+
+        .reading-title {
+            font-size: 0.95rem;
+            letter-spacing: 0.4em;
+            margin-bottom: 20px;
+            color: var(--gold-light);
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .reading-content {
+            line-height: 2;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .restart-container {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .restart-btn {
+            padding: 16px 50px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-size: 0.9rem;
+            font-family: inherit;
+            letter-spacing: 0.3em;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-weight: 300;
+        }
+
+        .restart-btn:hover {
+            background: var(--gold);
+            color: var(--black);
+        }
+
+        /* ==================== 加载状态 ==================== */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--gold-dark);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==================== 错误提示 ==================== */
+        .error-message {
+            border: 1px solid #8b4557;
+            color: #c4787a;
+            padding: 18px 25px;
+            margin: 25px auto;
+            text-align: center;
+            max-width: 500px;
+            font-weight: 300;
+        }
+
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 50px 15px 30px;
+            }
+
+            .title {
+                font-size: 2rem;
+                letter-spacing: 0.3em;
+            }
+
+            .title-cn {
+                font-size: 1rem;
+                letter-spacing: 0.5em;
+            }
+
+            .header-svg {
+                width: 60px;
+                height: 60px;
+            }
+
+            .cards-display {
+                gap: 20px;
+            }
+
+            .card-wrapper {
+                width: 130px;
+                height: 200px;
+            }
+
+            .message-content {
+                max-width: 90%;
+                padding: 15px 18px;
+            }
+
+            .chat-input-container {
+                flex-direction: column;
+            }
+
+            .send-btn {
+                width: 100%;
+            }
+
+            .lang-toggle {
+                top: 15px;
+                right: 15px;
+            }
+
+            .lang-btn {
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* ==================== SVG 图标定义 ==================== */
+        .icon {
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .icon-thin {
+            stroke-width: 0.8;
+        }
+
+        /* 角落装饰 */
+        .corner-ornament {
+            position: fixed;
+            width: 140px;
+            height: 140px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.2;
+        }
+
+        .corner-ornament.top-left {
+            top: 15px;
+            left: 15px;
+        }
+
+        .corner-ornament.top-right {
+            top: 15px;
+            right: 15px;
+            transform: scaleX(-1);
+        }
+
+        .corner-ornament.bottom-left {
+            bottom: 15px;
+            left: 15px;
+            transform: scaleY(-1);
+        }
+
+        .corner-ornament.bottom-right {
+            bottom: 15px;
+            right: 15px;
+            transform: scale(-1, -1);
+        }
+
+        /* 中央大曼陀罗背景 */
+        .center-mandala {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px;
+            height: 700px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.15;
+        }
+
+        /* 中央图案内星星 - 无动画 */
+
+        @media (max-width: 768px) {
+            .corner-ornament {
+                width: 90px;
+                height: 90px;
+            }
+            .center-mandala {
+                width: 450px;
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 中央月亮图案 -->
+    <svg class="center-mandala" viewBox="0 0 100 100">
+        <defs>
+            <!-- 闪耀动画 -->
+            <style>
+                .glow-pulse-slow {
+                    animation: glowPulseSlow 4s ease-in-out infinite;
+                }
+                .glow-pulse-slow-2 {
+                    animation: glowPulseSlow2 5s ease-in-out infinite;
+                }
+                @keyframes glowPulseSlow {
+                    0%, 100% { opacity: 0.15; }
+                    50% { opacity: 0.35; }
+                }
+                @keyframes glowPulseSlow2 {
+                    0%, 100% { opacity: 0.1; }
+                    50% { opacity: 0.25; }
+                }
+            </style>
+        </defs>
+
+        <!-- 外圈细边框 -->
+        <circle fill="none" stroke="var(--gold)" stroke-width="0.3" cx="50" cy="50" r="48"
+                class="glow-pulse-slow"/>
+        <circle fill="none" stroke="var(--gold)" stroke-width="0.25" cx="50" cy="50" r="44"
+                class="glow-pulse-slow-2"/>
+
+        <!-- 八角形边框 -->
+        <polygon fill="none" stroke="var(--gold)" stroke-width="0.2" opacity="0.2"
+                 points="50,5 65,20 80,20 92,32 92,50 80,68 65,68 50,78 35,68 20,68 8,50 8,32 20,20 35,20"
+                 class="glow-pulse-slow-2"/>
+
+        <!-- 细线装饰 -->
+        <g fill="none" stroke="var(--gold)" stroke-width="0.15" opacity="0.12">
+            <path d="M50,10 L50,90"/>
+            <path d="M10,50 L90,50"/>
+        </g>
+
+        <!-- 内圈虚线 -->
+        <circle fill="none" stroke="var(--gold)" stroke-width="0.2" cx="50" cy="50" r="36"
+                stroke-dasharray="2,4" opacity="0.15" class="glow-pulse-slow"/>
+
+        <!-- 月亮 - 更宽且倾斜 -->
+        <g opacity="0.65" transform="rotate(-8, 50, 50)">
+            <path fill="var(--gold)"
+                  d="M55,12 C18,12 5,35 5,50 C5,72 28,88 55,88 C32,88 15,70 15,50 C15,30 35,12 55,12"/>
+            <!-- 月亮内弧线装饰 -->
+            <path fill="none" stroke="var(--gold)" stroke-width="0.3" opacity="0.4"
+                  d="M42,22 Q36,50 42,78"/>
+        </g>
+
+        <!-- 四颗小星星装饰 -->
+        <g fill="var(--gold)" opacity="0.4" class="glow-pulse-slow">
+            <polygon points="50,12 51,15 54,15 52,17 53,20 50,18 47,20 48,17 46,15 49,15"/>
+            <polygon points="50,80 51,83 54,83 52,85 53,88 50,86 47,88 48,85 46,83 49,83"/>
+            <polygon points="12,50 15,51 15,54 17,52 20,53 18,50 20,47 17,48 15,46 15,49"/>
+            <polygon points="80,50 83,51 83,54 85,52 88,53 86,50 88,47 85,48 83,46 83,49"/>
+        </g>
+    </svg>
+
+    <!-- 角落装饰 -->
+    <svg class="corner-ornament top-left" viewBox="0 0 100 100">
+        <path class="icon" d="M10,10 L10,40 Q10,10 40,10 L90,10"/>
+        <circle class="icon" cx="10" cy="10" r="6"/>
+        <circle class="icon" cx="50" cy="10" r="3"/>
+        <circle class="icon" cx="70" cy="10" r="2"/>
+        <path class="icon icon-thin" d="M10,25 Q20,25 25,15"/>
+        <path class="icon icon-thin" d="M10,35 Q25,35 35,25"/>
+        <polygon class="icon icon-thin" points="25,25 28,30 33,30 29,34 31,39 25,35 19,39 21,34 17,30 22,30"/>
+    </svg>
+    <svg class="corner-ornament top-right" viewBox="0 0 100 100">
+        <path class="icon" d="M10,10 L10,40 Q10,10 40,10 L90,10"/>
+        <circle class="icon" cx="10" cy="10" r="6"/>
+        <circle class="icon" cx="50" cy="10" r="3"/>
+        <circle class="icon" cx="70" cy="10" r="2"/>
+        <path class="icon icon-thin" d="M10,25 Q20,25 25,15"/>
+        <path class="icon icon-thin" d="M10,35 Q25,35 35,25"/>
+        <polygon class="icon icon-thin" points="25,25 28,30 33,30 29,34 31,39 25,35 19,39 21,34 17,30 22,30"/>
+    </svg>
+    <svg class="corner-ornament bottom-left" viewBox="0 0 100 100">
+        <path class="icon" d="M10,10 L10,40 Q10,10 40,10 L90,10"/>
+        <circle class="icon" cx="10" cy="10" r="6"/>
+        <circle class="icon" cx="50" cy="10" r="3"/>
+        <circle class="icon" cx="70" cy="10" r="2"/>
+        <path class="icon icon-thin" d="M10,25 Q20,25 25,15"/>
+        <path class="icon icon-thin" d="M10,35 Q25,35 35,25"/>
+        <polygon class="icon icon-thin" points="25,25 28,30 33,30 29,34 31,39 25,35 19,39 21,34 17,30 22,30"/>
+    </svg>
+    <svg class="corner-ornament bottom-right" viewBox="0 0 100 100">
+        <path class="icon" d="M10,10 L10,40 Q10,10 40,10 L90,10"/>
+        <circle class="icon" cx="10" cy="10" r="6"/>
+        <circle class="icon" cx="50" cy="10" r="3"/>
+        <circle class="icon" cx="70" cy="10" r="2"/>
+        <path class="icon icon-thin" d="M10,25 Q20,25 25,15"/>
+        <path class="icon icon-thin" d="M10,35 Q25,35 35,25"/>
+        <polygon class="icon icon-thin" points="25,25 28,30 33,30 29,34 31,39 25,35 19,39 21,34 17,30 22,30"/>
+    </svg>
+
+    <!-- 闪亮星星元素 -->
+    <svg class="sparkle" style="top: 15%; left: 22%; width: 8px; height: 8px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="top: 25%; right: 25%; width: 6px; height: 6px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="top: 45%; left: 12%; width: 10px; height: 10px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="top: 60%; right: 20%; width: 7px; height: 7px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="bottom: 30%; left: 28%; width: 9px; height: 9px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="bottom: 20%; right: 30%; width: 6px; height: 6px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="top: 35%; left: 40%; width: 5px; height: 5px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="top: 70%; right: 35%; width: 8px; height: 8px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="top: 12%; right: 40%; width: 6px; height: 6px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+    <svg class="sparkle" style="bottom: 40%; left: 35%; width: 7px; height: 7px;" viewBox="0 0 100 100">
+        <polygon fill="var(--gold)" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+    </svg>
+
+    <!-- 十字闪星 -->
+    <svg class="sparkle" style="top: 50%; left: 8%; width: 12px; height: 12px; animation-delay: 0.5s;" viewBox="0 0 100 100">
+        <line x1="50" y1="15" x2="50" y2="85" stroke="var(--gold)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="15" y1="50" x2="85" y2="50" stroke="var(--gold)" stroke-width="8" stroke-linecap="round"/>
+        <circle fill="var(--gold)" cx="50" cy="50" r="10"/>
+    </svg>
+    <svg class="sparkle" style="top: 20%; right: 12%; width: 10px; height: 10px; animation-delay: 1s;" viewBox="0 0 100 100">
+        <line x1="50" y1="15" x2="50" y2="85" stroke="var(--gold)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="15" y1="50" x2="85" y2="50" stroke="var(--gold)" stroke-width="8" stroke-linecap="round"/>
+        <circle fill="var(--gold)" cx="50" cy="50" r="10"/>
+    </svg>
+    <svg class="sparkle" style="bottom: 15%; left: 15%; width: 11px; height: 11px; animation-delay: 1.5s;" viewBox="0 0 100 100">
+        <line x1="50" y1="15" x2="50" y2="85" stroke="var(--gold)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="15" y1="50" x2="85" y2="50" stroke="var(--gold)" stroke-width="8" stroke-linecap="round"/>
+        <circle fill="var(--gold)" cx="50" cy="50" r="10"/>
+    </svg>
+
+    <!-- 流星 -->
+    <svg class="shooting-star" style="top: 10%; right: 10%; width: 80px; height: 3px;" viewBox="0 0 100 10">
+        <defs>
+            <linearGradient id="tail-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:var(--gold);stop-opacity:0" />
+                <stop offset="100%" style="stop-color:var(--gold);stop-opacity:0.8" />
+            </linearGradient>
+        </defs>
+        <ellipse cx="80" cy="5" rx="15" ry="2" fill="url(#tail-gradient)"/>
+        <circle cx="95" cy="5" r="3" fill="var(--gold)"/>
+    </svg>
+    <svg class="shooting-star" style="top: 30%; left: 15%; width: 60px; height: 2px;" viewBox="0 0 100 10">
+        <defs>
+            <linearGradient id="tail-gradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:var(--gold);stop-opacity:0" />
+                <stop offset="100%" style="stop-color:var(--gold);stop-opacity:0.6" />
+            </linearGradient>
+        </defs>
+        <ellipse cx="80" cy="5" rx="12" ry="1.5" fill="url(#tail-gradient2)"/>
+        <circle cx="95" cy="5" r="2" fill="var(--gold)"/>
+    </svg>
+
+    <!-- 小光点散布 -->
+    <div class="sparkle" style="top: 18%; left: 30%; width: 3px; height: 3px; background: var(--gold); border-radius: 50%; animation-delay: 0.3s;"></div>
+    <div class="sparkle" style="top: 42%; right: 28%; width: 2px; height: 2px; background: var(--gold); border-radius: 50%; animation-delay: 0.8s;"></div>
+    <div class="sparkle" style="bottom: 35%; left: 20%; width: 3px; height: 3px; background: var(--gold); border-radius: 50%; animation-delay: 1.2s;"></div>
+    <div class="sparkle" style="top: 65%; right: 22%; width: 2px; height: 2px; background: var(--gold); border-radius: 50%; animation-delay: 0.6s;"></div>
+    <div class="sparkle" style="bottom: 25%; right: 18%; width: 3px; height: 3px; background: var(--gold); border-radius: 50%; animation-delay: 1.8s;"></div>
+    <div class="sparkle" style="top: 55%; left: 25%; width: 2px; height: 2px; background: var(--gold); border-radius: 50%; animation-delay: 2.2s;"></div>
+
+    <!-- SVG 装饰元素 -->
+    <div class="decorations">
+        <!-- 月相装饰 - 左上 -->
+        <svg class="decoration" style="top: 8%; left: 3%; width: 80px; height: 80px;" viewBox="0 0 100 100">
+            <circle class="icon icon-thin" cx="50" cy="50" r="45"/>
+            <path class="icon icon-thin" d="M50 10 C30 10 15 25 15 50 C15 75 30 90 55 90 C35 90 25 75 25 50 C25 30 40 15 50 10"/>
+        </svg>
+        <svg class="decoration" style="top: 18%; left: 12%; width: 50px; height: 50px;" viewBox="0 0 100 100">
+            <path class="icon icon-thin" d="M50 10 C35 10 25 25 25 50 C25 75 40 85 55 85 C40 85 35 70 35 50 C35 30 42 15 50 10"/>
+        </svg>
+        <svg class="decoration" style="top: 5%; left: 18%; width: 35px; height: 35px;" viewBox="0 0 100 100">
+            <circle class="icon icon-thin" cx="50" cy="50" r="40"/>
+            <path class="icon icon-thin" d="M50 15 C40 15 30 30 30 50 C30 70 40 80 55 80 C45 80 40 65 40 50 C40 35 45 20 50 15"/>
+        </svg>
+
+        <!-- 月相装饰 - 右下 -->
+        <svg class="decoration" style="bottom: 8%; right: 3%; width: 80px; height: 80px;" viewBox="0 0 100 100">
+            <circle class="icon icon-thin" cx="50" cy="50" r="45"/>
+            <path class="icon icon-thin" d="M50 10 C30 10 15 25 15 50 C15 75 30 90 55 90 C35 90 25 75 25 50 C25 30 40 15 50 10"/>
+        </svg>
+        <svg class="decoration" style="bottom: 18%; right: 12%; width: 50px; height: 50px;" viewBox="0 0 100 100">
+            <path class="icon icon-thin" d="M50 10 C35 10 25 25 25 50 C25 75 40 85 55 85 C40 85 35 70 35 50 C35 30 42 15 50 10"/>
+        </svg>
+
+        <!-- 星星装饰 - 散布 -->
+        <svg class="decoration" style="top: 25%; left: 8%; width: 18px; height: 18px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="top: 12%; right: 15%; width: 22px; height: 22px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="top: 35%; right: 8%; width: 16px; height: 16px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="bottom: 30%; left: 6%; width: 20px; height: 20px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="bottom: 20%; right: 20%; width: 17px; height: 17px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="bottom: 45%; right: 6%; width: 19px; height: 19px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="top: 50%; left: 4%; width: 14px; height: 14px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="top: 65%; right: 10%; width: 16px; height: 16px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="bottom: 10%; left: 25%; width: 15px; height: 15px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+        <svg class="decoration" style="top: 15%; left: 35%; width: 12px; height: 12px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 58,38 88,38 64,54 73,82 50,65 27,82 36,54 12,38 42,38"/>
+        </svg>
+
+        <!-- 小十字星装饰 -->
+        <svg class="decoration" style="top: 40%; left: 15%; width: 12px; height: 12px;" viewBox="0 0 100 100">
+            <line class="icon icon-thin" x1="50" y1="20" x2="50" y2="80"/>
+            <line class="icon icon-thin" x1="20" y1="50" x2="80" y2="50"/>
+        </svg>
+        <svg class="decoration" style="top: 55%; right: 18%; width: 10px; height: 10px;" viewBox="0 0 100 100">
+            <line class="icon icon-thin" x1="50" y1="20" x2="50" y2="80"/>
+            <line class="icon icon-thin" x1="20" y1="50" x2="80" y2="50"/>
+        </svg>
+        <svg class="decoration" style="bottom: 35%; left: 20%; width: 11px; height: 11px;" viewBox="0 0 100 100">
+            <line class="icon icon-thin" x1="50" y1="20" x2="50" y2="80"/>
+            <line class="icon icon-thin" x1="20" y1="50" x2="80" y2="50"/>
+        </svg>
+        <svg class="decoration" style="top: 70%; left: 12%; width: 10px; height: 10px;" viewBox="0 0 100 100">
+            <line class="icon icon-thin" x1="50" y1="20" x2="50" y2="80"/>
+            <line class="icon icon-thin" x1="20" y1="50" x2="80" y2="50"/>
+        </svg>
+        <svg class="decoration" style="bottom: 55%; right: 15%; width: 12px; height: 12px;" viewBox="0 0 100 100">
+            <line class="icon icon-thin" x1="50" y1="20" x2="50" y2="80"/>
+            <line class="icon icon-thin" x1="20" y1="50" x2="80" y2="50"/>
+        </svg>
+
+        <!-- 几何曼陀罗装饰 -->
+        <svg class="decoration" style="top: 45%; right: 3%; width: 90px; height: 90px;" viewBox="0 0 100 100">
+            <circle class="icon icon-thin" cx="50" cy="50" r="45"/>
+            <circle class="icon icon-thin" cx="50" cy="50" r="35"/>
+            <circle class="icon icon-thin" cx="50" cy="50" r="25"/>
+            <circle class="icon icon-thin" cx="50" cy="50" r="15"/>
+            <line class="icon icon-thin" x1="50" y1="5" x2="50" y2="25"/>
+            <line class="icon icon-thin" x1="50" y1="75" x2="50" y2="95"/>
+            <line class="icon icon-thin" x1="5" y1="50" x2="25" y2="50"/>
+            <line class="icon icon-thin" x1="75" y1="50" x2="95" y2="50"/>
+            <line class="icon icon-thin" x1="18" y1="18" x2="32" y2="32"/>
+            <line class="icon icon-thin" x1="68" y1="68" x2="82" y2="82"/>
+            <line class="icon icon-thin" x1="18" y1="82" x2="32" y2="68"/>
+            <line class="icon icon-thin" x1="68" y1="32" x2="82" y2="18"/>
+            <polygon class="icon icon-thin" points="50,30 65,50 50,70 35,50"/>
+        </svg>
+
+        <!-- 五边形装饰 -->
+        <svg class="decoration" style="bottom: 12%; left: 8%; width: 55px; height: 55px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 90,38 75,85 25,85 10,38"/>
+            <circle class="icon icon-thin" cx="50" cy="50" r="15"/>
+        </svg>
+
+        <!-- 六边形装饰 -->
+        <svg class="decoration" style="top: 25%; right: 5%; width: 50px; height: 50px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,5 90,27 90,72 50,95 10,72 10,27"/>
+            <circle class="icon icon-thin" cx="50" cy="50" r="12"/>
+        </svg>
+
+        <!-- 三角形装饰 -->
+        <svg class="decoration" style="bottom: 40%; right: 25%; width: 40px; height: 40px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,10 85,85 15,85"/>
+            <circle class="icon icon-thin" cx="50" cy="55" r="10"/>
+        </svg>
+        <svg class="decoration" style="top: 60%; left: 5%; width: 35px; height: 35px;" viewBox="0 0 100 100">
+            <polygon class="icon icon-thin" points="50,15 80,80 20,80"/>
+        </svg>
+
+        <!-- 太阳装饰 - 小型 -->
+        <svg class="decoration" style="top: 75%; left: 18%; width: 40px; height: 40px;" viewBox="0 0 100 100">
+            <circle class="icon icon-thin" cx="50" cy="50" r="18"/>
+            <line class="icon icon-thin" x1="50" y1="12" x2="50" y2="25"/>
+            <line class="icon icon-thin" x1="50" y1="75" x2="50" y2="88"/>
+            <line class="icon icon-thin" x1="12" y1="50" x2="25" y2="50"/>
+            <line class="icon icon-thin" x1="75" y1="50" x2="88" y2="50"/>
+            <line class="icon icon-thin" x1="22" y1="22" x2="32" y2="32"/>
+            <line class="icon icon-thin" x1="68" y1="68" x2="78" y2="78"/>
+            <line class="icon icon-thin" x1="22" y1="78" x2="32" y2="68"/>
+            <line class="icon icon-thin" x1="68" y1="32" x2="78" y2="22"/>
+        </svg>
+
+        <!-- 眼睛装饰 - 全视之眼 -->
+        <svg class="decoration" style="top: 85%; right: 8%; width: 45px; height: 45px;" viewBox="0 0 100 100">
+            <path class="icon icon-thin" d="M10 50 Q50 15 90 50 Q50 85 10 50"/>
+            <circle class="icon icon-thin" cx="50" cy="50" r="15"/>
+            <circle class="icon" cx="50" cy="50" r="6"/>
+        </svg>
+
+        <!-- 蛇形符号 - 无限 -->
+        <svg class="decoration" style="top: 30%; left: 25%; width: 35px; height: 20px;" viewBox="0 0 100 50">
+            <path class="icon icon-thin" d="M10,25 Q30,5 50,25 Q70,45 90,25"/>
+            <circle class="icon icon-thin" cx="30" cy="20" r="8"/>
+            <circle class="icon icon-thin" cx="70" cy="30" r="8"/>
+        </svg>
+    </div>
+
+    <!-- 语言切换 -->
+    <div class="lang-toggle">
+        <button class="lang-btn active" data-lang="zh">中文</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <svg class="header-svg" viewBox="0 0 100 100">
+                <!-- 月亮与星星组合 -->
+                <path class="icon icon-thin" d="M50 10 C25 10 10 30 10 55 C10 80 30 95 55 95 C35 95 20 80 20 55 C20 30 35 15 50 10"/>
+                <polygon class="icon icon-thin" points="70,25 75,40 90,40 78,50 83,65 70,55 57,65 62,50 50,40 65,40" transform="translate(5, 5)"/>
+            </svg>
+            <h1 class="title">Mystical Tarot</h1>
+            <p class="title-cn">神秘塔罗</p>
+
+            <div class="divider">
+                <svg viewBox="0 0 200 20">
+                    <line class="icon" x1="0" y1="10" x2="70" y2="10"/>
+                    <polygon class="icon" points="100,5 105,10 100,15 95,10"/>
+                    <line class="icon" x1="130" y1="10" x2="200" y2="10"/>
+                </svg>
+            </div>
+        </header>
+
+        <!-- ==================== 欢迎页面 ==================== -->
+        <div id="welcome-stage" class="stage active">
+            <div class="welcome-content">
+                <svg class="welcome-icon" viewBox="0 0 100 100">
+                    <!-- 眼睛图案 - 洞察与智慧 -->
+                    <path class="icon icon-thin" d="M10 50 Q50 10 90 50 Q50 90 10 50"/>
+                    <circle class="icon icon-thin" cx="50" cy="50" r="15"/>
+                    <circle class="icon" cx="50" cy="50" r="5"/>
+                    <line class="icon icon-thin" x1="95" y1="50" x2="85" y2="50"/>
+                    <line class="icon icon-thin" x1="5" y1="50" x2="15" y2="50"/>
+                </svg>
+
+                <p class="welcome-text" data-zh="欢迎来到神秘塔罗的世界。在这里，每一张牌都是灵魂的镜像，每一次解读都是与内心的对话。请静下心来，思考你心中最困惑的问题，让塔罗为你指引方向。"
+                   data-en="Welcome to the mystical world of Tarot. Here, each card is a mirror of the soul, each reading a dialogue with your inner self. Quiet your mind, contemplate your deepest questions, and let the Tarot illuminate your path.">
+                    欢迎来到神秘塔罗的世界。在这里，每一张牌都是灵魂的镜像，每一次解读都是与内心的对话。请静下心来，思考你心中最困惑的问题，让塔罗为你指引方向。
+                </p>
+                <div class="input-group">
+                    <textarea
+                        id="question-input"
+                        class="question-input"
+                        data-placeholder-zh="请输入你想询问的问题..."
+                        data-placeholder-en="Enter your question..."
+                        placeholder="请输入你想询问的问题..."
+                    ></textarea>
+                </div>
+                <button id="start-btn" class="btn" data-zh="开启占卜之旅" data-en="Begin Your Journey">开启占卜之旅</button>
+            </div>
+        </div>
+
+        <!-- ==================== 追问阶段 ==================== -->
+        <div id="intake-stage" class="stage">
+            <div class="chat-container">
+                <h2 class="section-title" data-zh="灵魂探问" data-en="Soul Inquiry">灵魂探问</h2>
+                <p class="section-title-cn" data-en="Seeking Understanding"></p>
+                <div id="intake-messages" class="chat-messages"></div>
+                <div class="chat-input-container">
+                    <input type="text" id="intake-input" class="chat-input" data-placeholder-zh="请回答..." data-placeholder-en="Your answer..." placeholder="请回答..." />
+                    <button id="intake-send-btn" class="send-btn" data-zh="发送" data-en="Send">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 洗牌阶段 ==================== -->
+        <div id="shuffling-stage" class="stage">
+            <div class="shuffling-container">
+                <svg class="shuffling-icon" viewBox="0 0 100 100">
+                    <!-- 曼陀罗图案 -->
+                    <circle class="icon icon-thin" cx="50" cy="50" r="45"/>
+                    <circle class="icon icon-thin" cx="50" cy="50" r="35"/>
+                    <circle class="icon icon-thin" cx="50" cy="50" r="25"/>
+                    <circle class="icon icon-thin" cx="50" cy="50" r="15"/>
+                    <line class="icon icon-thin" x1="50" y1="5" x2="50" y2="25"/>
+                    <line class="icon icon-thin" x1="50" y1="75" x2="50" y2="95"/>
+                    <line class="icon icon-thin" x1="5" y1="50" x2="25" y2="50"/>
+                    <line class="icon icon-thin" x1="75" y1="50" x2="95" y2="50"/>
+                    <line class="icon icon-thin" x1="18" y1="18" x2="32" y2="32"/>
+                    <line class="icon icon-thin" x1="68" y1="68" x2="82" y2="82"/>
+                    <line class="icon icon-thin" x1="18" y1="82" x2="32" y2="68"/>
+                    <line class="icon icon-thin" x1="68" y1="32" x2="82" y2="18"/>
+                </svg>
+                <p class="shuffling-text" data-zh="正在感应你的能量……" data-en="Sensing your energy...">正在感应你的能量……</p>
+                <div class="cards-container">
+                    <div class="card-back">
+                        <svg viewBox="0 0 100 100">
+                            <!-- 卡背月亮图案 -->
+                            <rect class="icon icon-thin" x="5" y="5" width="90" height="90" rx="5"/>
+                            <path class="icon icon-thin" d="M50 15 C30 15 15 35 15 55 C15 80 35 90 55 90 C35 90 25 75 25 55 C25 35 40 20 50 15"/>
+                            <circle class="icon" cx="60" cy="50" r="8"/>
+                        </svg>
+                    </div>
+                    <div class="card-back">
+                        <svg viewBox="0 0 100 100">
+                            <!-- 卡背太阳图案 -->
+                            <rect class="icon icon-thin" x="5" y="5" width="90" height="90" rx="5"/>
+                            <circle class="icon icon-thin" cx="50" cy="50" r="20"/>
+                            <line class="icon icon-thin" x1="50" y1="15" x2="50" y2="28"/>
+                            <line class="icon icon-thin" x1="50" y1="72" x2="50" y2="85"/>
+                            <line class="icon icon-thin" x1="15" y1="50" x2="28" y2="50"/>
+                            <line class="icon icon-thin" x1="72" y1="50" x2="85" y2="50"/>
+                        </svg>
+                    </div>
+                    <div class="card-back">
+                        <svg viewBox="0 0 100 100">
+                            <!-- 卡背几何图案 -->
+                            <rect class="icon icon-thin" x="5" y="5" width="90" height="90" rx="5"/>
+                            <polygon class="icon icon-thin" points="50,20 75,50 50,80 25,50"/>
+                            <circle class="icon icon-thin" cx="50" cy="50" r="10"/>
+                        </svg>
+                    </div>
+                    <div class="card-back">
+                        <svg viewBox="0 0 100 100">
+                            <!-- 卡背曼陀罗图案 -->
+                            <rect class="icon icon-thin" x="5" y="5" width="90" height="90" rx="5"/>
+                            <circle class="icon icon-thin" cx="50" cy="50" r="30"/>
+                            <circle class="icon icon-thin" cx="50" cy="50" r="20"/>
+                            <circle class="icon icon-thin" cx="50" cy="50" r="10"/>
+                            <line class="icon icon-thin" x1="50" y1="20" x2="50" y2="30"/>
+                            <line class="icon icon-thin" x1="50" y1="70" x2="50" y2="80"/>
+                            <line class="icon icon-thin" x1="20" y1="50" x2="30" y2="50"/>
+                            <line class="icon icon-thin" x1="70" y1="50" x2="80" y2="50"/>
+                        </svg>
+                    </div>
+                    <div class="card-back">
+                        <svg viewBox="0 0 100 100">
+                            <!-- 卡背星辰图案 -->
+                            <rect class="icon icon-thin" x="5" y="5" width="90" height="90" rx="5"/>
+                            <polygon class="icon icon-thin" points="50,20 58,40 80,40 62,52 70,72 50,58 30,72 38,52 20,40 42,40"/>
+                            <circle class="icon icon-thin" cx="50" cy="50" r="8"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 翻牌展示阶段 ==================== -->
+        <div id="reveal-stage" class="stage">
+            <div class="cards-reveal-container">
+                <h2 class="section-title" data-zh="命运之牌" data-en="Cards of Destiny">命运之牌</h2>
+                <p class="section-title-cn" data-en="Your Revealed Cards"></p>
+                <div class="cards-display" id="cards-display">
+                    <!-- 卡牌将通过JS动态生成 -->
+                </div>
+                <button id="after-reveal-btn" class="btn continue-btn" style="display: none;" data-zh="继续探索" data-en="Continue">继续探索</button>
+            </div>
+        </div>
+
+        <!-- ==================== 二次追问阶段 ==================== -->
+        <div id="followup-stage" class="stage">
+            <div class="chat-container">
+                <h2 class="section-title" data-zh="深度探索" data-en="Deep Exploration">深度探索</h2>
+                <p class="section-title-cn" data-en="Understanding the Cards"></p>
+                <div id="followup-messages" class="chat-messages"></div>
+                <div class="chat-input-container">
+                    <input type="text" id="followup-input" class="chat-input" data-placeholder-zh="请回答..." data-placeholder-en="Your answer..." placeholder="请回答..." />
+                    <button id="followup-send-btn" class="send-btn" data-zh="发送" data-en="Send">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 最终解读阶段 ==================== -->
+        <div id="reading-stage" class="stage">
+            <div class="reading-container">
+                <h2 class="section-title" style="text-align: center; margin-bottom: 40px;" data-zh="塔罗解读" data-en="Tarot Reading">塔罗解读</h2>
+                <p class="section-title-cn" style="text-align: center;" data-en="The Wisdom of the Cards"></p>
+                <div id="reading-content">
+                    <!-- 解读内容将通过JS动态生成 -->
+                </div>
+                <div class="divider">
+                    <svg viewBox="0 0 200 20">
+                        <line class="icon" x1="0" y1="10" x2="70" y2="10"/>
+                        <circle class="icon" cx="100" cy="10" r="3"/>
+                        <line class="icon" x1="130" y1="10" x2="200" y2="10"/>
+                    </svg>
+                </div>
+                <div class="restart-container">
+                    <button id="restart-btn" class="restart-btn" data-zh="开启新的占卜" data-en="Begin New Reading">开启新的占卜</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 错误提示 ==================== -->
+        <div id="error-container"></div>
+    </div>
+
+    <script>
+        // ==================== 配置 ====================
+        /**
+         * 前端直连会暴露 API Key，这种方式仅适合本地原型演示；
+         * 如果要正式上线，应该改为通过后端代理调用接口。
+         */
+        const ZHIPU_API_KEY = "你的API Key"; // 请在此处填入你的智谱AI API Key
+
+        const API_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+        const MODEL_NAME = "glm-4.5";
+
+        // ==================== 多语言配置 ====================
+        const i18n = {
+            zh: {
+                welcome: "欢迎来到神秘塔罗的世界。在这里，每一张牌都是灵魂的镜像，每一次解读都是与内心的对话。请静下心来，思考你心中最困惑的问题，让塔罗为你指引方向。",
+                placeholder: "请输入你想询问的问题...",
+                beginJourney: "开启占卜之旅",
+                soulInquiry: "灵魂探问",
+                seekingUnderstanding: "Seeking Understanding",
+                answerPlaceholder: "请回答...",
+                send: "发送",
+                connecting: "正在建立连接...",
+                sensingEnergy: "正在感应你的能量……",
+                cardsOfDestiny: "命运之牌",
+                yourRevealedCards: "Your Revealed Cards",
+                continue: "继续探索",
+                deepExploration: "深度探索",
+                understandingCards: "Understanding the Cards",
+                tarotReading: "塔罗解读",
+                wisdomOfCards: "The Wisdom of the Cards",
+                beginNewReading: "开启新的占卜",
+                past: "过去",
+                present: "现在",
+                future: "未来",
+                upright: "正位",
+                reversed: "逆位",
+                enterQuestion: "请输入你想询问的问题",
+                enterAnswer: "请回答...",
+                loadingReading: "正在解读塔罗牌意...",
+                apiKeyWarning: "请先配置 API Key！请在代码中修改 ZHIPU_API_KEY 变量。",
+                connectionError: "连接失败，请检查网络或 API Key 配置",
+                readingError: "解读生成失败，请重试"
+            },
+            en: {
+                welcome: "Welcome to the mystical world of Tarot. Here, each card is a mirror of the soul, each reading a dialogue with your inner self. Quiet your mind, contemplate your deepest questions, and let the Tarot illuminate your path.",
+                placeholder: "Enter your question...",
+                beginJourney: "Begin Your Journey",
+                soulInquiry: "Soul Inquiry",
+                seekingUnderstanding: "Seeking Understanding",
+                answerPlaceholder: "Your answer...",
+                send: "Send",
+                connecting: "Establishing connection...",
+                sensingEnergy: "Sensing your energy...",
+                cardsOfDestiny: "Cards of Destiny",
+                yourRevealedCards: "Your Revealed Cards",
+                continue: "Continue",
+                deepExploration: "Deep Exploration",
+                understandingCards: "Understanding the Cards",
+                tarotReading: "Tarot Reading",
+                wisdomOfCards: "The Wisdom of the Cards",
+                beginNewReading: "Begin New Reading",
+                past: "PAST",
+                present: "PRESENT",
+                future: "FUTURE",
+                upright: "Upright",
+                reversed: "Reversed",
+                enterQuestion: "Please enter your question",
+                enterAnswer: "Your answer...",
+                loadingReading: "Interpreting the cards...",
+                apiKeyWarning: "Please configure API Key first! Modify ZHIPU_API_KEY in the code.",
+                connectionError: "Connection failed. Please check your network or API Key configuration",
+                readingError: "Failed to generate reading. Please try again"
+            }
+        };
+
+        // 当前语言
+        let currentLang = 'zh';
+
+        // ==================== 完整78张塔罗牌数据（双语） ====================
+        const TAROT_CARDS = [
+            // 大阿尔卡那 (22张)
+            { nameZh: "愚者", nameEn: "The Fool", arcana: "Major", suit: "", keywordsZh: ["新的开始", "冒险", "天真", "自由", "可能性"], keywordsEn: ["New beginnings", "Adventure", "Innocence", "Freedom", "Possibilities"], imageryZh: "一个年轻的旅行者站在悬崖边，背着行囊，身边跟着一只小白狗", imageryEn: "A young traveler stands at a cliff edge, carrying a satchel, with a small white dog", uprightZh: "新的开始、冒险精神、天真烂漫、自由自在", uprightEn: "New beginnings, adventurous spirit, innocence, freedom", reversedZh: "鲁莽行事、冒险过度、缺乏计划", reversedEn: "Recklessness, excessive risk-taking, poor planning" },
+            { nameZh: "魔术师", nameEn: "The Magician", arcana: "Major", suit: "", keywordsZh: ["创造力", "意志力", "技能", "专注", "显化"], keywordsEn: ["Creativity", "Willpower", "Skill", "Focus", "Manifestation"], imageryZh: "一位魔术师站在祭坛前，一手指天，一手指地，桌上摆放着四元素符号", imageryEn: "A magician stands before an altar, one hand pointing to heaven, one to earth, four elemental symbols on the table", uprightZh: "创造力、意志力、技能展现、专注显化", uprightEn: "Creativity, willpower, skill mastery, focused manifestation", reversedZh: "操纵、欺骗、意志薄弱", reversedEn: "Manipulation, deception, weak will" },
+            { nameZh: "女祭司", nameEn: "The High Priestess", arcana: "Major", suit: "", keywordsZh: ["直觉", "神秘", "潜意识", "智慧", "内在知识"], keywordsEn: ["Intuition", "Mystery", "Subconscious", "Wisdom", "Inner knowledge"], imageryZh: "一位庄严的女祭司坐在两根柱子之间，身后有帷幕，脚边有月亮", imageryEn: "A dignified high priestess sits between two pillars, behind her a veil, at her feet the moon", uprightZh: "直觉敏锐、内在智慧、神秘知识、潜意识指引", uprightEn: "Sharp intuition, inner wisdom,神秘 knowledge, subconscious guidance", reversedZh: "忽视直觉、表面化、缺乏内在连接", reversedEn: "Ignoring intuition, superficiality, lack of inner connection" },
+            { nameZh: "皇后", nameEn: "The Empress", arcana: "Major", suit: "", keywordsZh: ["丰饶", "母性", "自然", "创造", "感官享受"], keywordsEn: ["Abundance", "Motherhood", "Nature", "Creation", "Sensuality"], imageryZh: "一位美丽的皇后坐在宝座上，身后的瀑布旁有小麦，头戴星辰皇冠", imageryEn: "A beautiful empress sits on a throne, wheat by a waterfall behind her, wearing a crown of stars", uprightZh: "丰饶富足、母性关怀、创造力、自然之美", uprightEn: "Abundant wealth, maternal care, creativity, natural beauty", reversedZh: "创造力的阻碍、过度依赖、缺乏成长", reversedEn: "Blocked creativity, over-dependence, lack of growth" },
+            { nameZh: "皇帝", nameEn: "The Emperor", arcana: "Major", suit: "", keywordsZh: ["权威", "结构", "控制", "父性", "稳定"], keywordsEn: ["Authority", "Structure", "Control", "Fatherhood", "Stability"], imageryZh: "一位威严的皇帝坐在石制宝座上，手持权杖和权球", imageryEn: "A majestic emperor sits on a stone throne, holding scepter and orb", uprightZh: "权威领导、结构秩序、控制力、稳定与安全", uprightEn: "Authoritative leadership, structural order, control, stability and security", reversedZh: "专横暴虐、缺乏纪律、过于僵化", reversedEn: "Tyranny, lack of discipline, excessive rigidity" },
+            { nameZh: "教皇", nameEn: "The Hierophant", arcana: "Major", suit: "", keywordsZh: ["传统", "信仰", "教育", "从众", "精神指引"], keywordsEn: ["Tradition", "Faith", "Education", "Conformity", "Spiritual guidance"], imageryZh: "一位教皇坐在宝座上，身穿三重冠，两手做出祝福的手势", imageryEn: "The pope sits on a throne wearing a triple crown, hands in blessing gesture", uprightZh: "传统智慧、精神指引、教育传承、既定信念", uprightEn: "Traditional wisdom, spiritual guidance, educational inheritance, established beliefs", reversedZh: "打破传统、非传统信仰、反叛", reversedEn: "Breaking tradition, unconventional beliefs, rebellion" },
+            { nameZh: "恋人", nameEn: "The Lovers", arcana: "Major", suit: "", keywordsZh: ["爱情", "选择", "和谐", "价值观", "结合"], keywordsEn: ["Love", "Choice", "Harmony", "Values", "Union"], imageryZh: "一对裸体的男女站在伊甸园中，上方有天使和云彩", imageryEn: "A nude man and woman stand in the Garden of Eden, with an angel and clouds above", uprightZh: "爱情关系、和谐结合、重要选择、价值观一致", uprightEn: "Love relationship, harmonious union, important choice, aligned values", reversedZh: "关系不和、错误选择、价值观冲突", reversedEn: "Relationship discord, wrong choice, conflicting values" },
+            { nameZh: "战车", nameEn: "The Chariot", arcana: "Major", suit: "", keywordsZh: ["意志力", "胜利", "控制", "决心", "前进"], keywordsEn: ["Willpower", "Victory", "Control", "Determination", "Progress"], imageryZh: "一位战士站在战车上，由两只狮身人面兽拉动", imageryEn: "A warrior stands in a chariot pulled by two sphinxes", uprightZh: "意志胜利、控制力、决心前进、克服障碍", uprightEn: "Will to victory, control, determination to move forward, overcoming obstacles", reversedZh: "失控、缺乏方向、意志薄弱、失败挫折", reversedEn: "Loss of control, lack of direction, weak will, setbacks" },
+            { nameZh: "力量", nameEn: "Strength", arcana: "Major", suit: "", keywordsZh: ["勇气", "耐心", "内在力量", "compassion", "驯服"], keywordsEn: ["Courage", "Patience", "Inner strength", "Compassion", "Taming"], imageryZh: "一位女性轻柔地抚摸一头狮子，周围有玫瑰花环", imageryEn: "A woman gently strokes a lion, surrounded by a wreath of roses", uprightZh: "内在力量、勇气、耐心、以柔克刚", uprightEn: "Inner strength, courage, patience, soft overcoming hard", reversedZh: "自我怀疑、软弱、缺乏耐心", reversedEn: "Self-doubt, weakness, lack of patience" },
+            { nameZh: "隐士", nameEn: "The Hermit", arcana: "Major", suit: "", keywordsZh: ["内省", "孤独", "智慧", "指引", "探索"], keywordsEn: ["Introspection", "Solitude", "Wisdom", "Guidance", "Seeking"], imageryZh: "一位老人披着斗篷，提着灯笼，站在雪山之巅", imageryEn: "An old man in a cloak, holding a lantern, stands on a snow-capped mountain peak", uprightZh: "内省探索、内在智慧、孤独中的成长、灵魂指引", uprightEn: "Introspective exploration, inner wisdom, growth in solitude, soul guidance", reversedZh: "孤立、孤独的痛苦、拒绝指引", reversedEn: "Isolation, loneliness, refusal of guidance" },
+            { nameZh: "命运之轮", nameEn: "Wheel of Fortune", arcana: "Major", suit: "", keywordsZh: ["命运", "变化", "周期", "转折点", "运气"], keywordsEn: ["Fate", "Change", "Cycles", "Turning point", "Luck"], imageryZh: "一个巨大的轮子在转动，上面有各种神秘生物", imageryEn: "A giant wheel turning with various mysterious creatures upon it", uprightZh: "好运降临、命运转折、周期变化、积极进展", uprightEn: "Good fortune, turning fate, cyclical changes, positive progress", reversedZh: "厄运、抗拒变化、失去控制", reversedEn: "Misfortune, resistance to change, loss of control" },
+            { nameZh: "正义", nameEn: "Justice", arcana: "Major", suit: "", keywordsZh: ["公正", "真理", "因果", "平衡", "法律"], keywordsEn: ["Justice", "Truth", "Karma", "Balance", "Law"], imageryZh: "正义女神坐在宝座上，一手持天平，一手持宝剑", imageryEn: "Justice sits on a throne, holding scales in one hand, a sword in the other", uprightZh: "公正公平、真理显现、因果报应、平衡决策", uprightEn: "Fairness, truth revealed, karma, balanced decisions", reversedZh: "不公正、逃避责任、不诚实", reversedEn: "Injustice, avoiding responsibility, dishonesty" },
+            { nameZh: "倒吊人", nameEn: "The Hanged Man", arcana: "Major", suit: "", keywordsZh: ["牺牲", "新视角", "等待", "放下", "臣服"], keywordsEn: ["Sacrifice", "New perspective", "Waiting", "Letting go", "Surrender"], imageryZh: "一个人单脚倒吊在树上，双手在背后绑着，表情平静", imageryEn: "A person hangs by one foot from a tree, hands bound behind, expression peaceful", uprightZh: "牺牲奉献、新视角、暂停等待、放下控制", uprightEn: "Sacrificial dedication, new perspective, pausing to wait, letting go of control", reversedZh: "无谓牺牲、停滞不前、拖延", reversedEn: "Needless sacrifice, stagnation, procrastination" },
+            { nameZh: "死神", nameEn: "Death", arcana: "Major", suit: "", keywordsZh: ["结束", "转变", "重生", "过渡", "放下"], keywordsEn: ["Endings", "Transformation", "Rebirth", "Transition", "Letting go"], imageryZh: "死神身披黑甲，骑着白马，手持旗帜", imageryEn: "Death in black armor rides a white horse, holding a banner", uprightZh: "重大结束、转变重生、告别过去、新阶段开始", uprightEn: "Major endings, transformation and rebirth, saying goodbye to the past, new stage beginning", reversedZh: "抗拒改变、停滞、无法放下", reversedEn: "Resistance to change, stagnation, inability to let go" },
+            { nameZh: "节制", nameEn: "Temperance", arcana: "Major", suit: "", keywordsZh: ["平衡", "耐心", "中庸", "和谐", "融合"], keywordsEn: ["Balance", "Patience", "Moderation", "Harmony", "Blending"], imageryZh: "一位天使一只脚站在水中，一只脚在陆地上，双手持杯倒水", imageryEn: "An angel with one foot in water, one on land, pouring water between two cups", uprightZh: "平衡和谐、耐心等待、中庸之道、能量融合", uprightEn: "Balanced harmony, patient waiting, moderation, energy fusion", reversedZh: "失衡、缺乏耐心、过度、不和谐", reversedEn: "Imbalance, lack of patience, excess, disharmony" },
+            { nameZh: "恶魔", nameEn: "The Devil", arcana: "Major", suit: "", keywordsZh: ["束缚", "物质主义", "欲望", "成瘾", "诱惑"], keywordsEn: ["Bondage", "Materialism", "Desire", "Addiction", "Temptation"], imageryZh: "魔鬼长有蝙蝠翅膀和羊角，脚下有被锁链束缚的一男一女", imageryEn: "The devil with bat wings and goat horns, a man and woman chained at his feet", uprightZh: "物质束缚、成瘾行为、负面模式、自我设限", uprightEn: "Material bondage, addictive behavior, negative patterns, self-limitation", reversedZh: "挣脱束缚、觉醒、克服成瘾", reversedEn: "Breaking free from bondage, awakening, overcoming addiction" },
+            { nameZh: "高塔", nameEn: "The Tower", arcana: "Major", suit: "", keywordsZh: ["突变", "灾难", "启示", "觉醒", "崩溃"], keywordsEn: ["Sudden change", "Disaster", "Revelation", "Awakening", "Collapse"], imageryZh: "一座高塔被闪电击中，正在崩塌，两人从高处坠落", imageryEn: "A tall tower struck by lightning, collapsing, two figures falling from above", uprightZh: "突变灾难、突然崩塌、虚假结构的毁灭、启示觉醒", uprightEn: "Sudden disaster, sudden collapse, destruction of false structures, revelatory awakening", reversedZh: "避免灾难、延迟的崩溃、恐惧变化", reversedEn: "Avoiding disaster, delayed collapse, fear of change" },
+            { nameZh: "星星", nameEn: "The Star", arcana: "Major", suit: "", keywordsZh: ["希望", "灵感", "宁静", "更新", "信念"], keywordsEn: ["Hope", "Inspiration", "Serenity", "Renewal", "Faith"], imageryZh: "一位裸女跪在溪边，一只脚踏水一只脚踏地，手拿两个壶", imageryEn: "A nude woman kneels by a stream, one foot in water one on land, holding two pitchers", uprightZh: "希望之光、灵感启示、内心宁静、更新疗愈", uprightEn: "Light of hope, inspirational revelation, inner peace, renewal and healing", reversedZh: "失去信念、绝望、缺乏灵感", reversedEn: "Loss of faith, despair, lack of inspiration" },
+            { nameZh: "月亮", nameEn: "The Moon", arcana: "Major", suit: "", keywordsZh: ["幻觉", "恐惧", "潜意识", "直觉", "不安"], keywordsEn: ["Illusion", "Fear", "Subconscious", "Intuition", "Unease"], imageryZh: "一轮巨大的月亮挂在夜空，下面有狼和狗在嚎叫", imageryEn: "A giant moon hangs in the night sky, below a wolf and dog howl", uprightZh: "幻觉迷惑、恐惧不安、潜意识浮现、直觉考验", uprightEn: "Illusion and confusion, fear and unease, subconscious surfacing, intuition tested", reversedZh: "困惑消散、恐惧释放、揭示真相", reversedEn: "Confusion dissipates, fear released, truth revealed" },
+            { nameZh: "太阳", nameEn: "The Sun", arcana: "Major", suit: "", keywordsZh: ["快乐", "成功", "活力", "积极", "清晰"], keywordsEn: ["Joy", "Success", "Vitality", "Positivity", "Clarity"], imageryZh: "明亮的太阳挂在天空中，光芒四射，下方有骑马的儿童", imageryEn: "A bright sun shines in the sky, below a child rides a horse", uprightZh: "快乐成功、积极活力、光明清晰、成就达成", uprightEn: "Joyful success, positive vitality, bright clarity, achievement attained", reversedZh: "暂时的阴霾、过度乐观、成功延迟", reversedEn: "Temporary gloom, excessive optimism, delayed success" },
+            { nameZh: "审判", nameEn: "Judgement", arcana: "Major", suit: "", keywordsZh: ["觉醒", "重生", "召唤", "救赎", "反思"], keywordsEn: ["Awakening", "Rebirth", "Calling", "Redemption", "Reflection"], imageryZh: "天使吹响号角，下方有从棺材中升起的人", imageryEn: "An angel blows a horn, below figures rise from coffins", uprightZh: "觉醒召唤、重生机会、内在呼唤、救赎原谅", uprightEn: "Awakening call, opportunity for rebirth, inner calling, redemption and forgiveness", reversedZh: "自我怀疑、拒绝召唤、后悔", reversedEn: "Self-doubt, refusing the call, regret" },
+            { nameZh: "世界", nameEn: "The World", arcana: "Major", suit: "", keywordsZh: ["完整", "完成", "成就", "整合", "和谐"], keywordsEn: ["Completion", "Achievement", "Integration", "Harmony", "Wholeness"], imageryZh: "一个裸女被月桂花环环绕，四周有象征四元素的人狮牛鹰", imageryEn: "A nude woman surrounded by a laurel wreath, with human, lion, bull, and eagle symbols of four elements", uprightZh: "完整圆满、周期完成、成就达成、整合和谐", uprightEn: "Complete fulfillment, cycle completion, achievement attained, integration and harmony", reversedZh: "未完成、缺乏 closures、停滞", reversedEn: "Incomplete, lack of closure, stagnation" },
+
+            // 权杖 Wands (Fire)
+            { nameZh: "权杖首牌", nameEn: "Ace of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["新开始", "灵感", "热情", "行动力"], keywordsEn: ["New beginnings", "Inspiration", "Passion", "Action"], imageryZh: "一只手从云中伸出，握着一根发芽的权杖", imageryEn: "A hand extends from clouds holding a sprouting wand", uprightZh: "新的机会、灵感爆发、热情行动", uprightEn: "New opportunity, burst of inspiration, passionate action", reversedZh: "错失机会、缺乏动力", reversedEn: "Missed opportunity, lack of motivation" },
+            { nameZh: "权杖二", nameEn: "Two of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["规划", "选择", "决策", "未来"], keywordsEn: ["Planning", "Choices", "Decisions", "Future"], imageryZh: "一个人站在城墙上，手握地球仪，望着远方", imageryEn: "A person stands on a castle wall holding a globe, gazing into the distance", uprightZh: "未来规划、探索选择、决策时刻", uprightEn: "Future planning, exploring choices, moment of decision", reversedZh: "恐惧未知、缺乏计划", reversedEn: "Fear of unknown, lack of planning" },
+            { nameZh: "权杖三", nameEn: "Three of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["扩张", "远见", "增长", "等待"], keywordsEn: ["Expansion", "Vision", "Growth", "Waiting"], imageryZh: "一个人站在海边，望着远处的三艘船出航", imageryEn: "A person stands by the sea watching three ships sailing away", uprightZh: "扩张发展、远见卓识、等待成果", uprightEn: "Expansion and development, foresight, awaiting results", reversedZh: "延迟挫折、缺乏远见", reversedEn: "Delays and setbacks, lack of foresight" },
+            { nameZh: "权杖四", nameEn: "Four of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["庆祝", "和谐", "家园", "喜悦"], keywordsEn: ["Celebration", "Harmony", "Home", "Joy"], imageryZh: "四根权杖搭成拱门，装饰着花环，人们在庆祝", imageryEn: "Four wands form an arch decorated with garlands, people celebrating", uprightZh: "庆祝喜悦、家园和谐、稳定安定", uprightEn: "Celebration and joy, domestic harmony, stability", reversedZh: "缺乏稳定、庆祝中断", reversedEn: "Lack of stability, interrupted celebration" },
+            { nameZh: "权杖五", nameEn: "Five of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["冲突", "竞争", "分歧", "混乱"], keywordsEn: ["Conflict", "Competition", "Disagreement", "Chaos"], imageryZh: "五个人手持权杖互相打斗，场面混乱", imageryEn: "Five people holding wands clash with each other in chaos", uprightZh: "冲突竞争、分歧争执、观点碰撞", uprightEn: "Conflict and competition, disagreement, clashing viewpoints", reversedZh: "避免冲突、寻求和解", reversedEn: "Avoiding conflict, seeking reconciliation" },
+            { nameZh: "权杖六", nameEn: "Six of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["胜利", "成功", "认可", "荣耀"], keywordsEn: ["Victory", "Success", "Recognition", "Glory"], imageryZh: "一位将军骑在白马背上，头戴桂冠，人群庆祝", imageryEn: "A general rides a white horse wearing a laurel wreath, crowd celebrating", uprightZh: "胜利成功、获得认可、荣耀成就", uprightEn: "Victory and success, gaining recognition, glorious achievement", reversedZh: "虚假成功、骄傲自满", reversedEn: "False success, arrogance and complacency" },
+            { nameZh: "权杖七", nameEn: "Seven of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["挑战", "防御", "坚持", "勇气"], keywordsEn: ["Challenge", "Defense", "Persistence", "Courage"], imageryZh: "一个人站在高地上，手持权杖对抗下方六个人", imageryEn: "A person stands on high ground holding a wand against six below", uprightZh: "挑战防守、坚持立场、勇敢对抗", uprightEn: "Challenge and defense, holding one's ground, brave confrontation", reversedZh: "不知所措、被压倒", reversedEn: "Overwhelmed, being overpowered" },
+            { nameZh: "权杖八", nameEn: "Eight of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["速度", "行动", "进展", "旅行"], keywordsEn: ["Speed", "Action", "Progress", "Travel"], imageryZh: "八根权杖斜飞过天空", imageryEn: "Eight wands fly diagonally across the sky", uprightZh: "快速行动、消息传来、进展迅速", uprightEn: "Rapid action, news arriving, swift progress", reversedZh: "延迟阻碍、行程取消", reversedEn: "Delays and obstacles, cancelled plans" },
+            { nameZh: "权杖九", nameEn: "Nine of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["韧性", "坚持", "防御", "疲惫"], keywordsEn: ["Resilience", "Persistence", "Defense", "Exhaustion"], imageryZh: "一个人受伤缠着绷带，但依然紧握权杖站立", imageryEn: "A person injured and bandaged but still standing holding a wand", uprightZh: "韧性坚持、最后的防御、接近完成", uprightEn: "Resilient persistence, final defense, nearing completion", reversedZh: "精疲力竭、无法继续", reversedEn: "Exhausted and burned out, unable to continue" },
+            { nameZh: "权杖十", nameEn: "Ten of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["负担", "责任", "压力", "overload"], keywordsEn: ["Burden", "Responsibility", "Pressure", "Overload"], imageryZh: "一个人艰难地搬运十根权杖，身体被压弯", imageryEn: "A person struggles under the weight of ten wands, body bent", uprightZh: "负担沉重、责任过重、接近终点", uprightEn: "Heavy burden, excessive responsibility, nearing the end", reversedZh: "卸下负担、委托他人", reversedEn: "Releasing burden, delegating to others" },
+            { nameZh: "权杖侍从", nameEn: "Page of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["热情", "冒险", "消息", "探索"], keywordsEn: ["Enthusiasm", "Adventure", "News", "Exploration"], imageryZh: "一位年轻的侍从，手持权杖，眼神充满好奇", imageryEn: "A young page holding a wand, eyes full of curiosity", uprightZh: "热情的新人、冒险精神、带来消息", uprightEn: "Enthusiastic newcomer, adventurous spirit, bringing news", reversedZh: "浮躁不安、缺乏专注", reversedEn: "Restless, lacking focus" },
+            { nameZh: "权杖骑士", nameEn: "Knight of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["冲动", "行动", "冒险", "激情"], keywordsEn: ["Impulse", "Action", "Adventure", "Passion"], imageryZh: "一位骑士骑在奔腾的马上，手持权杖", imageryEn: "A knight rides a galloping horse holding a wand", uprightZh: "冲动行动、冒险前进、激情澎湃", uprightEn: "Impulsive action, adventurous advance, overflowing passion", reversedZh: "鲁莽冲动、急躁、精力分散", reversedEn: "Reckless impulse, impatience, scattered energy" },
+            { nameZh: "权杖王后", nameEn: "Queen of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["魅力", "自信", "热情", "领导力"], keywordsEn: ["Charm", "Confidence", "Passion", "Leadership"], imageryZh: "一位自信的王后坐在宝座上，手持权杖，身边有黑猫", imageryEn: "A confident queen sits on a throne holding a wand, black cat beside her", uprightZh: "魅力领导、自信热情、创造力强", uprightEn: "Charismatic leadership, confident and passionate, creative", reversedZh: "自私霸道、嫉妒、控制欲强", reversedEn: "Selfish and domineering, jealousy, strong need for control" },
+            { nameZh: "权杖国王", nameEn: "King of Wands", arcana: "Minor", suit: "Wands", keywordsZh: ["领导力", "行动", "vision", "创业"], keywordsEn: ["Leadership", "Action", "Vision", "Entrepreneurship"], imageryZh: "一位国王坐在宝座上，手持权杖，姿态威严", imageryEn: "A king sits on a throne holding a wand, posture majestic", uprightZh: "天生领袖、行动导向、vision远大", uprightEn: "Natural leader, action-oriented, far-reaching vision", reversedZh: "专横霸道、冲动、滥用权力", reversedEn: "Domineering, impulsive, abuse of power" },
+
+            // 圣杯 Cups (Water)
+            { nameZh: "圣杯首牌", nameEn: "Ace of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["新感情", "爱", "情感", "直觉"], keywordsEn: ["New love", "Love", "Emotion", "Intuition"], imageryZh: "一只手从云中伸出，握着一个溢出水的圣杯", imageryEn: "A hand extends from clouds holding an overflowing cup", uprightZh: "新感情开始、爱意涌现、情感充沛", uprightEn: "New relationship beginning, overflowing love, emotional abundance", reversedZh: "情感阻滞、爱意缺失", reversedEn: "Blocked emotions, lack of love" },
+            { nameZh: "圣杯二", nameEn: "Two of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["关系", "合作", "和谐", "吸引"], keywordsEn: ["Relationship", "Partnership", "Harmony", "Attraction"], imageryZh: "一男一女互相交换圣杯，象征平等和谐的关系", imageryEn: "A man and woman exchange cups, symbolizing equal harmonious relationship", uprightZh: "和谐关系、情感联结、互相吸引", uprightEn: "Harmonious relationship, emotional connection, mutual attraction", reversedZh: "关系不和、失衡、缺乏信任", reversedEn: "Relationship discord, imbalance, lack of trust" },
+            { nameZh: "圣杯三", nameEn: "Three of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["庆祝", "友谊", "聚会", "欢乐"], keywordsEn: ["Celebration", "Friendship", "Gathering", "Joy"], imageryZh: "三位女子举起圣杯庆祝，周围有果实和鲜花", imageryEn: "Three women raise cups in celebration, surrounded by fruits and flowers", uprightZh: "庆祝聚会、友谊欢乐、团体活动", uprightEn: "Celebratory gathering, friendship and joy, group activities", reversedZh: "过度享乐、社交孤立、嫉妒", reversedEn: "Overindulgence, social isolation, jealousy" },
+            { nameZh: "圣杯四", nameEn: "Four of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["不满", "冷漠", "内省", "机会"], keywordsEn: ["Dissatisfaction", "Apathy", "Introspection", "Opportunity"], imageryZh: "一个人坐在树下，面前有三杯，对它们不感兴趣", imageryEn: "A person sits under a tree with three cups before them, uninterested", uprightZh: "情感冷漠、内心不满、沉思内省", uprightEn: "Emotional apathy, inner dissatisfaction, contemplative introspection", reversedZh: "新的兴趣、重新投入", reversedEn: "New interests, re-engaging with life" },
+            { nameZh: "圣杯五", nameEn: "Five of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["失落", "悲伤", "遗憾", "失望"], keywordsEn: ["Loss", "Grief", "Regret", "Disappointment"], imageryZh: "一个人披着黑斗篷，低头看着三个打翻的圣杯", imageryEn: "A figure in black cloak looks down at three overturned cups", uprightZh: "失落悲伤、遗憾过去、情感伤痛", uprightEn: "Loss and grief, regret over the past, emotional pain", reversedZh: "走出悲伤、接受现实", reversedEn: "Moving past grief, accepting reality" },
+            { nameZh: "圣杯六", nameEn: "Six of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["怀旧", "童年", "纯真", "回忆"], keywordsEn: ["Nostalgia", "Childhood", "Innocence", "Memories"], imageryZh: "两个儿童在花园中，互相递送圣杯", imageryEn: "Two children in a garden exchanging cups", uprightZh: "怀旧回忆、童年记忆、纯真快乐", uprightEn: "Nostalgic memories, childhood remembrance, innocent happiness", reversedZh: "困在过去、无法成长", reversedEn: "Trapped in the past, unable to grow" },
+            { nameZh: "圣杯七", nameEn: "Seven of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["选择", "幻想", "幻觉", "可能性"], keywordsEn: ["Choices", "Fantasy", "Illusion", "Possibilities"], imageryZh: "一个人看着云雾前七个杯中出现的各种幻象", imageryEn: "A person gazes at various visions appearing in seven cups among mist", uprightZh: "众多选择、幻想幻觉、可能性众多", uprightEn: "Many choices, fantasy and illusion, numerous possibilities", reversedZh: "清醒决定、消除幻觉", reversedEn: "Clear decision, dispelling illusions" },
+            { nameZh: "圣杯八", nameEn: "Eight of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["离开", "放弃", "寻求", "新方向"], keywordsEn: ["Leaving", "Walking away", "Seeking", "New direction"], imageryZh: "一个人在月夜下转身离开八个圣杯，前往远山", imageryEn: "A figure walks away from eight cups under moonlight toward distant mountains", uprightZh: "转身离开、放弃现状、寻求更多", uprightEn: "Turning away, abandoning the status quo, seeking more", reversedZh: "害怕离开、停留原地", reversedEn: "Fear of leaving, staying put" },
+            { nameZh: "圣杯九", nameEn: "Nine of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["满足", "愿望实现", "快乐", "丰盛"], keywordsEn: ["Satisfaction", "Wishes fulfilled", "Happiness", "Abundance"], imageryZh: "一个商人坐在桌前，身后有九个排列成弧形的圣杯", imageryEn: "A merchant sits at a table, nine cups arranged in an arc behind", uprightZh: "愿望实现、满足快乐、丰盛收获", uprightEn: "Wishes fulfilled, satisfaction and happiness, abundant harvest", reversedZh: "傲慢、满足感虚假", reversedEn: "Arrogance, false satisfaction" },
+            { nameZh: "圣杯十", nameEn: "Ten of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["和谐", "家庭", "幸福", "圆满"], keywordsEn: ["Harmony", "Family", "Happiness", "Fulfillment"], imageryZh: "一对夫妻和两个孩子，上方有一道彩虹横跨十个圣杯", imageryEn: "A couple with two children, rainbow arching over ten cups above", uprightZh: "家庭和谐、情感圆满、幸福美满", uprightEn: "Family harmony, emotional fulfillment, happiness", reversedZh: "家庭不和、关系破裂", reversedEn: "Family discord, relationship breakdown" },
+            { nameZh: "圣杯侍从", nameEn: "Page of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["好奇", "创造力", "情感消息"], keywordsEn: ["Curiosity", "Creativity", "Emotional news"], imageryZh: "一位年轻的侍从，手中捧着圣杯，好奇地看着里面", imageryEn: "A young page holding a cup, looking into it curiously", uprightZh: "情感好奇、创造力萌芽、带来消息", uprightEn: "Emotional curiosity, creative budding, bringing news", reversedZh: "情感不成熟、过于敏感", reversedEn: "Emotional immaturity, oversensitivity" },
+            { nameZh: "圣杯骑士", nameEn: "Knight of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["浪漫", "追求", "理想主义"], keywordsEn: ["Romance", "Pursuit", "Idealism"], imageryZh: "一位骑士骑在马上，手持圣杯，神情浪漫", imageryEn: "A knight rides holding a cup, expression romantic", uprightZh: "浪漫追求、理想主义、跟随内心", uprightEn: "Romantic pursuit, idealism, following the heart", reversedZh: "情绪化、不切实际", reversedEn: "Overemotional, unrealistic" },
+            { nameZh: "圣杯王后", nameEn: "Queen of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["直觉", "compassion", "情感智慧"], keywordsEn: ["Intuition", "Compassion", "Emotional wisdom"], imageryZh: "一位温柔的王后坐在宝座上，手持圣杯", imageryEn: "A gentle queen sits on a throne holding a cup", uprightZh: "直觉敏锐、compassion关怀、情感智慧", uprightEn: "Sharp intuition, compassionate care, emotional wisdom", reversedZh: "过度情绪化、依赖", reversedEn: "Overemotional, dependency" },
+            { nameZh: "圣杯国王", nameEn: "King of Cups", arcana: "Minor", suit: "Cups", keywordsZh: ["情感成熟", "智慧", "平衡"], keywordsEn: ["Emotional maturity", "Wisdom", "Balance"], imageryZh: "一位国王坐在宝座上，手持圣杯，神情温和", imageryEn: "A king sits on a throne holding a cup, expression gentle", uprightZh: "情感成熟、平衡智慧、情绪管理", uprightEn: "Emotional maturity, balanced wisdom, emotional regulation", reversedZh: "情感操控、不稳定", reversedEn: "Emotional manipulation, instability" },
+
+            // 宝剑 Swords (Air)
+            { nameZh: "宝剑首牌", nameEn: "Ace of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["新开始", "清晰", "突破", "胜利"], keywordsEn: ["New beginning", "Clarity", "Breakthrough", "Victory"], imageryZh: "一只手从云中伸出，握着一把宝剑", imageryEn: "A hand extends from clouds holding a sword", uprightZh: "思想清晰、突破性想法、新开始", uprightEn: "Mental clarity, breakthrough idea, new beginning", reversedZh: "思维混乱、缺乏清晰", reversedEn: "Mental confusion, lack of clarity" },
+            { nameZh: "宝剑二", nameEn: "Two of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["犹豫", "选择", "僵持", "平衡"], keywordsEn: ["Indecision", "Choice", "Stalemate", "Balance"], imageryZh: "一个蒙眼的女性，双手交叉握着两把剑", imageryEn: "A blindfolded woman holds two swords crossed", uprightZh: "犹豫不决、选择困难、内心平衡", uprightEn: "Indecisive, difficult choice, inner balance", reversedZh: "信息不足、害怕决策", reversedEn: "Insufficient information, fear of decision" },
+            { nameZh: "宝剑三", nameEn: "Three of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["心碎", "悲伤", "痛苦", "创伤"], keywordsEn: ["Heartbreak", "Grief", "Pain", "Trauma"], imageryZh: "三把剑刺穿一颗红心，背景是暴风雨", imageryEn: "Three swords pierce a red heart, storm in background", uprightZh: "心碎痛苦、悲伤失落、情感创伤", uprightEn: "Heartbreak and pain, grief and loss, emotional trauma", reversedZh: "正在疗愈、释放痛苦", reversedEn: "Healing, releasing pain" },
+            { nameZh: "宝剑四", nameEn: "Four of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["休息", "恢复", "冥想", "退缩"], keywordsEn: ["Rest", "Recovery", "Meditation", "Withdrawal"], imageryZh: "一个骑士躺在教堂的石棺上休息", imageryEn: "A knight rests in a stone coffin in a chapel", uprightZh: "休息恢复、冥想反思、暂时撤退", uprightEn: "Rest and recovery, meditation and reflection, temporary withdrawal", reversedZh: "无法休息、恢复延迟", reversedEn: "Unable to rest, delayed recovery" },
+            { nameZh: "宝剑五", nameEn: "Five of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["冲突", "胜利", "失败", "emptiness"], keywordsEn: ["Conflict", "Victory", "Defeat", "Emptiness"], imageryZh: "一个人收集胜利的宝剑，表情傲慢，其他人失望离开", imageryEn: "A person collects victorious swords arrogantly while others leave disappointed", uprightZh: "空洞胜利、冲突斗争、失败屈辱", uprightEn: "Hollow victory, conflict and struggle, humiliating defeat", reversedZh: "放下冲突、寻求和解", reversedEn: "Letting go of conflict, seeking reconciliation" },
+            { nameZh: "宝剑六", nameEn: "Six of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["过渡", "移动", "离开", "平静"], keywordsEn: ["Transition", "Movement", "Leaving", "Calm"], imageryZh: "一艘船载着两个人和六把宝剑，驶向平静的水面", imageryEn: "A boat carries two people and six swords toward calm waters", uprightZh: "平静过渡、移动离开、走向平静", uprightEn: "Peaceful transition, moving away, toward calm", reversedZh: "艰难过渡、滞留", reversedEn: "Difficult transition, stuck" },
+            { nameZh: "宝剑七", nameEn: "Seven of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["欺骗", "策略", "逃跑", "隐秘"], keywordsEn: ["Deception", "Strategy", "Escape", "Stealth"], imageryZh: "一个人偷偷拿走五把宝剑，回头看剩下的两把", imageryEn: "A person sneaks away with five swords, looking back at two remaining", uprightZh: "欺骗狡猾、隐秘行动、策略逃避", uprightEn: "Deceptive, secretive action, strategic escape", reversedZh: "被揭穿、回归诚实", reversedEn: "Exposed, returning to honesty" },
+            { nameZh: "宝剑八", nameEn: "Eight of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["束缚", "限制", "恐惧", "无助"], keywordsEn: ["Bondage", "Restriction", "Fear", "Helplessness"], imageryZh: "一个被绑着眼睛的人，周围插着八把剑形成牢笼", imageryEn: "A blindfolded person surrounded by eight swords forming a cage", uprightZh: "束缚限制、感到无助、自我囚禁", uprightEn: "Restriction and limitation, feeling helpless, self-imprisonment", reversedZh: "解放自我、打破限制", reversedEn: "Liberating oneself, breaking limitations" },
+            { nameZh: "宝剑九", nameEn: "Nine of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["焦虑", "噩梦", "担忧", "恐惧"], keywordsEn: ["Anxiety", "Nightmare", "Worry", "Fear"], imageryZh: "一个人从床上坐起，双手抱头，墙上挂着九把剑", imageryEn: "A person sits up in bed head in hands, nine swords on the wall", uprightZh: "焦虑担忧、噩梦恐惧、过度思考", uprightEn: "Anxiety and worry, nightmare fear, overthinking", reversedZh: "逐渐好转、噩梦结束", reversedEn: "Gradually improving, nightmares ending" },
+            { nameZh: "宝剑十", nameEn: "Ten of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["终结", "背叛", "谷底", "重生"], keywordsEn: ["Ending", "Betrayal", "Rock bottom", "Rebirth"], imageryZh: "一个人背部被十把剑刺穿，倒在黑暗中，远处有晨光", imageryEn: "A figure pierced by ten swords lies in darkness, dawn in distance", uprightZh: "痛苦终结、达到谷底、即将好转", uprightEn: "Painful ending, hitting rock bottom, about to improve", reversedZh: "恢复缓慢、重复痛苦", reversedEn: "Slow recovery, recurring pain" },
+            { nameZh: "宝剑侍从", nameEn: "Page of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["好奇", "观察", "消息", "警惕"], keywordsEn: ["Curiosity", "Observation", "News", "Vigilance"], imageryZh: "一位年轻的侍从，手持宝剑，神情警惕", imageryEn: "A young page holding a sword, expression vigilant", uprightZh: "好奇观察、带来消息、警惕戒备", uprightEn: "Curious observation, bringing news, vigilance", reversedZh: "过度警惕、八卦闲话", reversedEn: "Excessive vigilance, gossip" },
+            { nameZh: "宝剑骑士", nameEn: "Knight of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["行动", "野心", "冲动", "直率"], keywordsEn: ["Action", "Ambition", "Impulsiveness", "Directness"], imageryZh: "一位骑士骑着马疾驰，手持宝剑", imageryEn: "A knight gallops on horseback holding a sword", uprightZh: "快速行动、野心勃勃、直率表达", uprightEn: "Rapid action, ambitious, straightforward expression", reversedZh: "鲁莽冲动、好斗", reversedEn: "Reckless impulse, combative" },
+            { nameZh: "宝剑王后", nameEn: "Queen of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["独立", "清晰", "真理", "directness"], keywordsEn: ["Independence", "Clarity", "Truth", "Directness"], imageryZh: "一位王后坐在宝座上，手持宝剑，神情严肃", imageryEn: "A queen sits on a throne holding a sword, expression serious", uprightZh: "独立自主、思维清晰、追求真理", uprightEn: "Independence, clear thinking, pursuing truth", reversedZh: "刻薄尖锐、冷漠无情", reversedEn: "Harsh and sharp, cold and unfeeling" },
+            { nameZh: "宝剑国王", nameEn: "King of Swords", arcana: "Minor", suit: "Swords", keywordsZh: ["智力", "权威", "公正", "逻辑"], keywordsEn: ["Intellect", "Authority", "Justice", "Logic"], imageryZh: "一位国王坐在宝座上，手持宝剑，表情严肃", imageryEn: "A king sits on a throne holding a sword, expression stern", uprightZh: "智力权威、逻辑清晰、公正判断", uprightEn: "Intellectual authority, clear logic, fair judgment", reversedZh: "操纵、滥用权威", reversedEn: "Manipulation, abuse of authority" },
+
+            // 星币 Pentacles (Earth)
+            { nameZh: "星币首牌", nameEn: "Ace of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["新机会", "繁荣", "物质", "起点"], keywordsEn: ["New opportunity", "Prosperity", "Material", "Beginning"], imageryZh: "一只手从云中伸出，握着一枚金币", imageryEn: "A hand extends from clouds holding a gold coin", uprightZh: "新的物质机会、繁荣开始、财务机遇", uprightEn: "New material opportunity, beginning of prosperity, financial opportunity", reversedZh: "错失机会、投资失败", reversedEn: "Missed opportunity, investment failure" },
+            { nameZh: "星币二", nameEn: "Two of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["平衡", "适应", "变化", "灵活性"], keywordsEn: ["Balance", "Adaptability", "Change", "Flexibility"], imageryZh: "一个人在晃动的船上，平衡两枚星币", imageryEn: "A person balances two coins on a rocking ship", uprightZh: "工作生活平衡、适应变化、灵活应变", uprightEn: "Work-life balance, adapting to change, flexible response", reversedZh: "失衡、无法应对", reversedEn: "Imbalance, unable to cope" },
+            { nameZh: "星币三", nameEn: "Three of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["团队合作", "技能", "计划", "建造"], keywordsEn: ["Teamwork", "Skill", "Planning", "Building"], imageryZh: "三个工匠在教堂工作，共同建造", imageryEn: "Three artisans work together in a cathedral", uprightZh: "团队合作、技能展现、协作成功", uprightEn: "Teamwork, skill demonstration, successful collaboration", reversedZh: "合作破裂、缺乏协调", reversedEn: "Collaboration breakdown, lack of coordination" },
+            { nameZh: "星币四", nameEn: "Four of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: [" possessive", "稳定", "控制", "积蓄"], keywordsEn: ["Possessiveness", "Stability", "Control", "Saving"], imageryZh: "一个国王坐在宝座上，紧紧抓着四枚星币", imageryEn: "A king sits on a throne tightly clutching four coins", uprightZh: "积蓄财富、保持稳定、物质安全感", uprightEn: "Accumulating wealth, maintaining stability, material security", reversedZh: "过于吝啬、害怕失去", reversedEn: "Too stingy, fear of loss" },
+            { nameZh: "星币五", nameEn: "Five of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["贫困", "困难", "缺乏", "孤立"], keywordsEn: ["Poverty", "Hardship", "Lack", "Isolation"], imageryZh: "两个人在雪地里行走，衣着单薄", imageryEn: "Two people walk in snow dressed thinly", uprightZh: "财务困难、物质缺乏、感到孤立", uprightEn: "Financial difficulty, material lack, feeling isolated", reversedZh: "走出困境、财务恢复", reversedEn: "Emerging from difficulty, financial recovery" },
+            { nameZh: "星币六", nameEn: "Six of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["慷慨", "慈善", "分享", "平衡"], keywordsEn: ["Generosity", "Charity", "Sharing", "Balance"], imageryZh: "一个商人拿着天平，分发星币给穷人", imageryEn: "A merchant with scales distributes coins to the poor", uprightZh: "慷慨给予、慈善帮助、分享财富", uprightEn: "Generous giving, charitable help, sharing wealth", reversedZh: "不平衡、附条件的给予", reversedEn: "Imbalance, conditional giving" },
+            { nameZh: "星币七", nameEn: "Seven of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["耐心", "等待", "投资", "评估"], keywordsEn: ["Patience", "Waiting", "Investment", "Assessment"], imageryZh: "一个农夫靠在铲子上，看着地里长出的植物", imageryEn: "A farmer leans on a hoe looking at growing plants", uprightZh: "耐心等待、长期投资、评估进展", uprightEn: "Patient waiting, long-term investment, assessing progress", reversedZh: "缺乏耐心、评估不足", reversedEn: "Lack of patience, insufficient assessment" },
+            { nameZh: "星币八", nameEn: "Eight of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["技能", "工匠精神", "勤奋", "专注"], keywordsEn: ["Skill", "Craftsmanship", "Diligence", "Focus"], imageryZh: "一个工匠在工作台前，精心制作星币", imageryEn: "An artisan carefully crafts coins at a workbench", uprightZh: "专注工作、技能精进、工匠精神", uprightEn: "Focused work, skill improvement, craftsmanship", reversedZh: "缺乏专注、工作质量差", reversedEn: "Lack of focus, poor work quality" },
+            { nameZh: "星币九", nameEn: "Nine of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["独立", "奢华", "成就", "自给自足"], keywordsEn: ["Independence", "Luxury", "Achievement", "Self-sufficiency"], imageryZh: "一位女士在花园中，周围有葡萄和星币", imageryEn: "A woman in a garden surrounded by grapes and coins", uprightZh: "财务独立、享受成果、奢华生活", uprightEn: "Financial independence, enjoying results, luxurious life", reversedZh: "过度消费、缺乏独立", reversedEn: "Overconsumption, lack of independence" },
+            { nameZh: "星币十", nameEn: "Ten of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["财富", "传承", "家庭", "稳定"], keywordsEn: ["Wealth", "Legacy", "Family", "Stability"], imageryZh: "一个家族聚会场景，老人和孩子，周围有家族财富象征", imageryEn: "A family gathering scene with elders and children, symbols of family wealth", uprightZh: "家族财富、长期稳定、传承遗产", uprightEn: "Family wealth, long-term stability, legacy inheritance", reversedZh: "家庭金钱纠纷、不稳定", reversedEn: "Family money disputes, instability" },
+            { nameZh: "星币侍从", nameEn: "Page of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["学习", "务实", "消息", "专注"], keywordsEn: ["Learning", "Practicality", "News", "Focus"], imageryZh: "一位年轻的侍从，站在田野中，专注地看着手中的星币", imageryEn: "A young page in a field intently studying a coin in hand", uprightZh: "学习新知、务实态度、带来消息", uprightEn: "Learning new things, practical attitude, bringing news", reversedZh: "缺乏专注、学习困难", reversedEn: "Lack of focus, learning difficulties" },
+            { nameZh: "星币骑士", nameEn: "Knight of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["勤奋", "稳定", "可靠", "坚持"], keywordsEn: ["Diligence", "Stability", "Reliability", "Persistence"], imageryZh: "一位骑士骑着马，动作缓慢但稳定", imageryEn: "A knight rides a horse, movement slow but steady", uprightZh: "勤奋稳定、可靠坚持、一步一个脚印", uprightEn: "Diligent and stable, reliable persistence, step by step", reversedZh: "过于固执、进展缓慢", reversedEn: "Too stubborn, slow progress" },
+            { nameZh: "星币王后", nameEn: "Queen of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: [" nurturing", "务实", "慷慨", "舒适"], keywordsEn: ["Nurturing", "Practicality", "Generosity", "Comfort"], imageryZh: "一位王后在花园中，手持星币，表情温和", imageryEn: "A queen in a garden holding a coin, expression gentle", uprightZh: "nurturing关怀、务实能干、创造舒适", uprightEn: "Nurturing care, practical capability, creating comfort", reversedZh: "过度付出、控制欲", reversedEn: "Over-giving, need for control" },
+            { nameZh: "星币国王", nameEn: "King of Pentacles", arcana: "Minor", suit: "Pentacles", keywordsZh: ["财富", "商业", "稳定", "成功"], keywordsEn: ["Wealth", "Business", "Stability", "Success"], imageryZh: "一位国王坐在宝座上，周围有财富象征", imageryEn: "A king sits on a throne surrounded by symbols of wealth", uprightZh: "财富成就、商业成功、稳健领导", uprightEn: "Wealth achievement, business success, stable leadership", reversedZh: "贪婪、腐败、过于物质", reversedEn: "Greed, corruption, excessive materialism" }
+        ];
+
+        // ==================== 状态管理 ====================
+        const STAGE = {
+            WELCOME: 'welcome',
+            INTAKE: 'intake_questions',
+            SHUFFLING: 'shuffling',
+            CARD_REVEAL: 'card_reveal',
+            CARD_FOLLOWUP: 'card_followup',
+            FINAL_READING: 'final_reading'
+        };
+
+        const STATE_KEY = 'tarot_reading_state';
+
+        let appState = {
+            currentStage: STAGE.WELCOME,
+            userQuestion: '',
+            conversation: [],
+            intakeAnswers: [],
+            followupAnswers: [],
+            selectedCards: [],
+            finalReading: null,
+            language: 'zh'
+        };
+
+        // ==================== 工具函数 ====================
+        function saveState() {
+            localStorage.setItem(STATE_KEY, JSON.stringify(appState));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem(STATE_KEY);
+            if (saved) {
+                appState = JSON.parse(saved);
+                setLanguage(appState.language || 'zh');
+                showStage(appState.currentStage);
+                if (appState.currentStage === STAGE.CARD_REVEAL && appState.selectedCards.length > 0) {
+                    displayCards();
+                    document.getElementById('after-reveal-btn').style.display = 'inline-block';
+                } else if (appState.currentStage === STAGE.FINAL_READING && appState.finalReading) {
+                    displayFinalReading(appState.finalReading);
+                }
+            }
+        }
+
+        function clearState() {
+            localStorage.removeItem(STATE_KEY);
+            appState = {
+                currentStage: STAGE.WELCOME,
+                userQuestion: '',
+                conversation: [],
+                intakeAnswers: [],
+                followupAnswers: [],
+                selectedCards: [],
+                finalReading: null,
+                language: currentLang
+            };
+        }
+
+        function showStage(stageId) {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            const stageMap = {
+                [STAGE.WELCOME]: 'welcome-stage',
+                [STAGE.INTAKE]: 'intake-stage',
+                [STAGE.SHUFFLING]: 'shuffling-stage',
+                [STAGE.CARD_REVEAL]: 'reveal-stage',
+                [STAGE.CARD_FOLLOWUP]: 'followup-stage',
+                [STAGE.FINAL_READING]: 'reading-stage'
+            };
+            document.getElementById(stageMap[stageId]).classList.add('active');
+            appState.currentStage = stageId;
+            saveState();
+        }
+
+        function showError(message) {
+            const container = document.getElementById('error-container');
+            container.innerHTML = `<div class="error-message">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        function scrollToBottom(elementId) {
+            setTimeout(() => {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.scrollTop = element.scrollHeight;
+                }
+            }, 100);
+        }
+
+        // ==================== 语言切换 ====================
+        function setLanguage(lang) {
+            currentLang = lang;
+            appState.language = lang;
+            saveState();
+
+            // 更新语言按钮状态
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+
+            // 更新所有带 data-zh 和 data-en 的元素
+            document.querySelectorAll('[data-zh]').forEach(el => {
+                el.textContent = el.dataset[lang];
+            });
+
+            // 更新 placeholder
+            document.querySelectorAll('[data-placeholder-zh]').forEach(el => {
+                el.placeholder = el.dataset[`placeholder${lang.charAt(0).toUpperCase() + lang.slice(1)}`];
+            });
+
+            // 更新 section-title-cn（英文时隐藏副标题）
+            document.querySelectorAll('.section-title-cn').forEach(el => {
+                el.style.display = lang === 'en' ? 'none' : 'block';
+            });
+        }
+
+        function getText(key) {
+            return i18n[currentLang][key] || i18n['zh'][key];
+        }
+
+        // ==================== 塔罗牌函数 ====================
+        function drawCards(count = 3) {
+            const shuffled = [...TAROT_CARDS].sort(() => Math.random() - 0.5);
+            const positions = [getText('past'), getText('present'), getText('future')];
+            return shuffled.slice(0, count).map((card, index) => ({
+                ...card,
+                position: positions[index],
+                positionEn: index === 0 ? 'PAST' : index === 1 ? 'PRESENT' : 'FUTURE',
+                isReversed: Math.random() > 0.5,
+                meaning: card.isReversed ? (currentLang === 'zh' ? card.reversedZh : card.reversedEn) : (currentLang === 'zh' ? card.uprightZh : card.uprightEn)
+            }));
+        }
+
+        function getCardForAI(card) {
+            return {
+                位置: card.positionEn,
+                牌名: card.nameZh + ' / ' + card.nameEn,
+                正逆位: card.isReversed ? '逆位 / Reversed' : '正位 / Upright',
+                关键词: (currentLang === 'zh' ? card.keywordsZh : card.keywordsEn).join('、'),
+                牌面意象: currentLang === 'zh' ? card.imageryZh : card.imageryEn,
+                牌意: card.meaning
+            };
+        }
+
+        // ==================== AI 接口函数 ====================
+        const SYSTEM_PROMPT = `你是一位神秘而睿智的塔罗师，拥有深厚的塔罗知识，善于通过追问感知提问者的内心状态，解读深刻而个性化。你的语气神秘优雅，不轻易给出结论，而是引导提问者自我发现答案。
+
+请遵循以下规则：
+1. 语气要神秘、优雅、深邃，像一位经验丰富的塔罗师在与灵魂对话
+2. 避免过于口语化或客服式的回应
+3. 追问要深入且有意义，目的是了解用户的真实内心状态
+4. 解读要结合具体牌意和用户处境，给出个性化洞察
+5. 回复要简洁但有深度，不要冗长
+6. 用户当前使用${currentLang === 'zh' ? '中文' : '英文'}，请用相同语言回复`;
+
+        async function callAI(messages) {
+            if (ZHIPU_API_KEY === "你的API Key") {
+                throw new Error(getText('apiKeyWarning'));
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ZHIPU_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL_NAME,
+                        messages: messages,
+                        temperature: 0.8,
+                        max_tokens: 1000
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`API Error: ${errorData.error?.message || response.statusText}`);
+                }
+
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error('AI API Error:', error);
+                throw error;
+            }
+        }
+
+        // ==================== 阶段处理函数 ====================
+
+        // 1. 欢迎页面
+        function handleWelcome() {
+            const question = document.getElementById('question-input').value.trim();
+            if (!question) {
+                showError(getText('enterQuestion'));
+                return;
+            }
+
+            appState.userQuestion = question;
+            appState.conversation = [
+                { role: 'system', content: SYSTEM_PROMPT },
+                { role: 'user', content: `我想进行一次塔罗占卜。我的问题是：${question}` }
+            ];
+
+            saveState();
+            showStage(STAGE.INTAKE);
+            startIntakeQuestions();
+        }
+
+        // 2. 第一轮追问
+        async function startIntakeQuestions() {
+            const messagesContainer = document.getElementById('intake-messages');
+            messagesContainer.innerHTML = `<div class="message"><div class="message-content ai"><span class="loading"></span>${getText('connecting')}</div></div>`;
+
+            try {
+                const prompt = currentLang === 'zh'
+                    ? `请向用户提出第一个问题，深入了解他们的问题背景、当前状态和内心困惑。要求：\n1. 简洁优雅，3-4句话\n2. 语气神秘深邃，像塔罗师在与灵魂对话\n3. 不要直接重复用户的问题，而是从更深层面追问\n4. 只输出问题内容，不要其他说明`
+                    : `Ask the user their first question to deeply understand their question's background, current state, and inner confusion. Requirements:\n1. Concise and elegant, 3-4 sentences\n2. Mysterious and profound tone, like a tarot reader speaking to the soul\n3. Don't simply repeat the user's question, but probe deeper\n4. Only output the question content, no other explanations`;
+
+                const messages = [...appState.conversation, { role: 'user', content: prompt }];
+                const response = await callAI(messages);
+
+                appState.conversation.push({ role: 'assistant', content: response });
+                saveState();
+
+                messagesContainer.innerHTML = `
+                    <div class="message ai">
+                        <div class="message-content">${response}</div>
+                    </div>
+                `;
+                scrollToBottom('intake-messages');
+            } catch (error) {
+                messagesContainer.innerHTML = '';
+                showError(error.message || getText('connectionError'));
+            }
+        }
+
+        async function handleIntakeAnswer() {
+            const input = document.getElementById('intake-input');
+            const answer = input.value.trim();
+            if (!answer) return;
+
+            const messagesContainer = document.getElementById('intake-messages');
+
+            // 显示用户回答
+            messagesContainer.innerHTML += `
+                <div class="message user">
+                    <div class="message-content">${answer}</div>
+                </div>
+            `;
+
+            appState.intakeAnswers.push(answer);
+            appState.conversation.push({ role: 'user', content: answer });
+            input.value = '';
+            saveState();
+
+            // 检查是否需要继续追问
+            if (appState.intakeAnswers.length >= 3) {
+                // 进入洗牌阶段
+                setTimeout(() => {
+                    showStage(STAGE.SHUFFLING);
+                    setTimeout(() => {
+                        handleCardReveal();
+                    }, 4000);
+                }, 1000);
+                return;
+            }
+
+            // 获取下一个问题
+            messagesContainer.innerHTML += '<div class="message"><div class="message-content ai"><span class="loading"></span></div></div>';
+            scrollToBottom('intake-messages');
+
+            try {
+                const questionNum = appState.intakeAnswers.length + 1;
+                const prompt = currentLang === 'zh'
+                    ? `这是第${questionNum}个问题（总共最多3个）。请继续追问，深入了解用户的内心状态。要求：\n1. 简洁优雅，3-4句话\n2. 根据用户之前的回答追问，不要重复\n3. 如果已经有足够信息，可以暗示即将开始抽牌\n4. 只输出问题内容`
+                    : `This is question ${questionNum} (maximum 3 total). Continue asking to understand the user's inner state. Requirements:\n1. Concise and elegant, 3-4 sentences\n2. Follow up based on previous answers, don't repeat\n3. If enough information, hint that card drawing is coming\n4. Only output the question content`;
+
+                const messages = [...appState.conversation, { role: 'user', content: prompt }];
+                const response = await callAI(messages);
+
+                appState.conversation.push({ role: 'assistant', content: response });
+                saveState();
+
+                messagesContainer.lastElementChild.innerHTML = `
+                    <div class="message ai">
+                        <div class="message-content">${response}</div>
+                    </div>
+                `;
+                scrollToBottom('intake-messages');
+            } catch (error) {
+                messagesContainer.lastElementChild.innerHTML = '';
+                showError(error.message || getText('connectionError'));
+            }
+        }
+
+        // 4. 翻牌展示
+        function handleCardReveal() {
+            appState.selectedCards = drawCards(3);
+            saveState();
+            showStage(STAGE.CARD_REVEAL);
+            displayCards();
+        }
+
+        function displayCards() {
+            const container = document.getElementById('cards-display');
+            container.innerHTML = '';
+
+            appState.selectedCards.forEach((card, index) => {
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = 'card-wrapper';
+                cardWrapper.innerHTML = `
+                    <div class="tarot-card" id="card-${index}">
+                        <div class="card-face card-front">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="icon icon-thin" cx="50" cy="50" r="35"/>
+                                <polygon class="icon icon-thin" points="50,25 60,45 80,45 65,58 72,78 50,65 28,78 35,58 20,45 40,45"/>
+                            </svg>
+                        </div>
+                        <div class="card-face card-back-face ${card.isReversed ? 'reversed' : ''}">
+                            <div class="card-position">${card.position}</div>
+                            <div class="card-name">${currentLang === 'zh' ? card.nameZh : card.nameEn}</div>
+                            <div class="card-name-en">${currentLang === 'zh' ? card.nameEn : card.nameZh}</div>
+                            <div class="card-orientation ${card.isReversed ? 'reversed' : 'upright'}">${card.isReversed ? getText('reversed') : getText('upright')}</div>
+                            <div class="card-keywords">${(currentLang === 'zh' ? card.keywordsZh : card.keywordsEn).join(' · ')}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(cardWrapper);
+
+                // 延迟翻牌动画
+                setTimeout(() => {
+                    document.getElementById(`card-${index}`).classList.add('flipped');
+                }, 1000 + index * 1200);
+            });
+
+            // 显示继续按钮
+            setTimeout(() => {
+                document.getElementById('after-reveal-btn').style.display = 'inline-block';
+            }, 5000);
+        }
+
+        // 5. 第二轮追问
+        function startFollowupQuestions() {
+            showStage(STAGE.CARD_FOLLOWUP);
+
+            const messagesContainer = document.getElementById('followup-messages');
+
+            // 添加卡片信息到上下文
+            const cardsInfo = appState.selectedCards.map(getCardForAI);
+            const cardsMessage = `抽到的三张牌是：\n${JSON.stringify(cardsInfo, null, 2)}`;
+
+            appState.conversation.push({
+                role: 'user',
+                content: cardsMessage
+            });
+
+            messagesContainer.innerHTML = '<div class="message"><div class="message-content ai"><span class="loading"></span></div></div>';
+
+            // 询问AI第一个追问
+            askFollowupQuestion(messagesContainer);
+        }
+
+        async function askFollowupQuestion(messagesContainer) {
+            try {
+                const prompt = currentLang === 'zh'
+                    ? `现在用户已经看到三张牌了。请根据用户的问题、之前的回答和三张塔罗牌的意象和含义，提出一个追问（1-2个问题），目的是进一步校准解读方向。要求：\n1. 结合牌面意象和用户处境提问\n2. 简洁优雅，3-4句话\n3. 不要重复之前的提问\n4. 只输出问题内容`
+                    : `Now the user has seen three cards. Based on their question, previous answers, and the imagery and meaning of the three tarot cards, ask a follow-up question (1-2 questions) to further calibrate the interpretation direction. Requirements:\n1. Combine card imagery with user's situation\n2. Concise and elegant, 3-4 sentences\n3. Don't repeat previous questions\n4. Only output the question content`;
+
+                const messages = [...appState.conversation, { role: 'user', content: prompt }];
+                const response = await callAI(messages);
+
+                appState.conversation.push({ role: 'assistant', content: response });
+                saveState();
+
+                messagesContainer.innerHTML = `
+                    <div class="message ai">
+                        <div class="message-content">${response}</div>
+                    </div>
+                `;
+                scrollToBottom('followup-messages');
+            } catch (error) {
+                messagesContainer.innerHTML = '';
+                showError(error.message || getText('connectionError'));
+            }
+        }
+
+        async function handleFollowupAnswer() {
+            const input = document.getElementById('followup-input');
+            const answer = input.value.trim();
+            if (!answer) return;
+
+            const messagesContainer = document.getElementById('followup-messages');
+
+            // 显示用户回答
+            messagesContainer.innerHTML += `
+                <div class="message user">
+                    <div class="message-content">${answer}</div>
+                </div>
+            `;
+
+            appState.followupAnswers.push(answer);
+            appState.conversation.push({ role: 'user', content: answer });
+            input.value = '';
+            saveState();
+
+            // 检查是否需要继续追问
+            if (appState.followupAnswers.length >= 2) {
+                // 进入最终解读阶段
+                setTimeout(() => {
+                    generateFinalReading(messagesContainer);
+                }, 1000);
+                return;
+            }
+
+            // 获取下一个问题
+            messagesContainer.innerHTML += '<div class="message"><div class="message-content ai"><span class="loading"></span></div></div>';
+            scrollToBottom('followup-messages');
+
+            try {
+                const prompt = currentLang === 'zh'
+                    ? `请提出最后一个追问（如果已经有足够信息就直接说"现在让我为你解读这些牌"）。要求简洁优雅。`
+                    : `Ask one final question (if there's enough information, simply say "Now let me interpret these cards for you"). Keep it concise and elegant.`;
+
+                const messages = [...appState.conversation, { role: 'user', content: prompt }];
+                const response = await callAI(messages);
+
+                appState.conversation.push({ role: 'assistant', content: response });
+                saveState();
+
+                messagesContainer.lastElementChild.innerHTML = `
+                    <div class="message ai">
+                        <div class="message-content">${response}</div>
+                    </div>
+                `;
+                scrollToBottom('followup-messages');
+
+                // 如果AI说不需要更多问题，直接进入解读
+                const readingKeywords = currentLang === 'zh' ? ['解读', '开始'] : ['interpret', 'begin', 'start'];
+                if (readingKeywords.some(kw => response.toLowerCase().includes(kw))) {
+                    setTimeout(() => {
+                        generateFinalReading(messagesContainer);
+                    }, 2000);
+                }
+            } catch (error) {
+                messagesContainer.lastElementChild.innerHTML = '';
+                showError(error.message || getText('connectionError'));
+            }
+        }
+
+        // 6. 最终解读
+        async function generateFinalReading(messagesContainer) {
+            messagesContainer.innerHTML += `<div class="message"><div class="message-content ai"><span class="loading"></span>${getText('loadingReading')}</div></div>`;
+            scrollToBottom('followup-messages');
+
+            try {
+                const prompt = currentLang === 'zh'
+                    ? `现在请给出完整的塔罗解读。用户最初的问题是：${appState.userQuestion}\n第一轮回答：${appState.intakeAnswers.join('; ')}\n第二轮回答：${appState.followupAnswers.join('; ')}\n\n请按照以下格式输出（使用JSON格式）：\n{\n  "energy": "当前整体能量状态",\n  "past": "过去如何影响现在",\n  "present": "现在最关键的课题",\n  "future": "未来趋势与可能性",\n  "advice": "给提问者的提醒与建议"\n}\n\n每个部分200字左右，语气神秘优雅，像塔罗师娓娓道来。直接输出JSON，不要其他内容。`
+                    : `Now provide a complete tarot interpretation. User's original question: ${appState.userQuestion}\nFirst round answers: ${appState.intakeAnswers.join('; ')}\nSecond round answers: ${appState.followupAnswers.join('; ')}\n\nPlease output in the following JSON format:\n{\n  "energy": "Current overall energy state",\n  "past": "How the past influences the present",\n  "present": "The most critical issues now",\n  "future": "Future trends and possibilities",\n  "advice": "Reminders and suggestions for the questioner"\n}\n\nEach section about 150 words, mystical and elegant tone. Output JSON directly, no other content.`;
+
+                const messages = [...appState.conversation, { role: 'user', content: prompt }];
+                const response = await callAI(messages);
+
+                // 尝试解析 JSON
+                let readingData;
+                try {
+                    const jsonMatch = response.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        readingData = JSON.parse(jsonMatch[0]);
+                    } else {
+                        throw new Error('无法解析JSON');
+                    }
+                } catch (e) {
+                    // 如果解析失败，使用默认结构
+                    readingData = currentLang === 'zh' ? {
+                        energy: "能量正在流动与变化之中，新的可能性正在显现...",
+                        past: "过去的经历仍在影响着现在的你，那些未完成的课题正在呼唤你的关注...",
+                        present: "此刻是你人生中的重要转折点，你正站在十字路口，需要做出选择...",
+                        future: "未来的可能性如星辰般展开，多条路径在你面前，每一条都通向不同的风景...",
+                        advice: "请相信你的直觉与内在智慧，塔罗的指引已在你心中留下印记..."
+                    } : {
+                        energy: "Energy is flowing and shifting, new possibilities are emerging...",
+                        past: "Past experiences continue to influence you, unfinished lessons call for your attention...",
+                        present: "This is a pivotal moment in your life, standing at a crossroads, choices await...",
+                        future: "Future possibilities unfold like stars before you, each path leading to different vistas...",
+                        advice: "Trust your intuition and inner wisdom, the tarot's guidance has left its mark upon your heart..."
+                    };
+                }
+
+                appState.finalReading = readingData;
+                saveState();
+
+                showStage(STAGE.FINAL_READING);
+                displayFinalReading(readingData);
+            } catch (error) {
+                messagesContainer.lastElementChild.innerHTML = '';
+                showError(error.message || getText('readingError'));
+            }
+        }
+
+        function displayFinalReading(reading) {
+            const container = document.getElementById('reading-content');
+            const titles = currentLang === 'zh' ? [
+                { title: '✦ 当前能量状态 ✦', key: 'energy' },
+                { title: '✦ 过去的影响 ✦', key: 'past' },
+                { title: '✦ 当前的课题 ✦', key: 'present' },
+                { title: '✦ 未来的可能 ✦', key: 'future' },
+                { title: '✦ 塔罗师的提醒 ✦', key: 'advice' }
+            ] : [
+                { title: '✦ CURRENT ENERGY ✦', key: 'energy' },
+                { title: '✦ PAST INFLUENCES ✦', key: 'past' },
+                { title: '✦ PRESENT MATTERS ✦', key: 'present' },
+                { title: '✦ FUTURE POSSIBILITIES ✦', key: 'future' },
+                { title: '✦ TAROT GUIDANCE ✦', key: 'advice' }
+            ];
+
+            container.innerHTML = titles.map(section => `
+                <div class="reading-section">
+                    <div class="reading-title">${section.title}</div>
+                    <div class="reading-content">${reading[section.key]}</div>
+                </div>
+            `).join('');
+
+            // 逐段显示动画
+            const sectionElements = container.querySelectorAll('.reading-section');
+            sectionElements.forEach((section, index) => {
+                setTimeout(() => {
+                    section.classList.add('visible');
+                }, index * 800);
+            });
+        }
+
+        // 重新开始
+        function restart() {
+            clearState();
+            document.getElementById('question-input').value = '';
+            document.getElementById('intake-messages').innerHTML = '';
+            document.getElementById('followup-messages').innerHTML = '';
+            document.getElementById('cards-display').innerHTML = '';
+            document.getElementById('reading-content').innerHTML = '';
+            document.getElementById('after-reveal-btn').style.display = 'none';
+            showStage(STAGE.WELCOME);
+        }
+
+        // ==================== 事件监听 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            // 尝试加载保存的状态
+            loadState();
+
+            // 语言切换
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setLanguage(btn.dataset.lang);
+                });
+            });
+
+            // 欢迎页面
+            document.getElementById('start-btn').addEventListener('click', handleWelcome);
+
+            // 第一轮追问
+            document.getElementById('intake-send-btn').addEventListener('click', handleIntakeAnswer);
+            document.getElementById('intake-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleIntakeAnswer();
+            });
+
+            // 翻牌后继续
+            document.getElementById('after-reveal-btn').addEventListener('click', startFollowupQuestions);
+
+            // 第二轮追问
+            document.getElementById('followup-send-btn').addEventListener('click', handleFollowupAnswer);
+            document.getElementById('followup-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleFollowupAnswer();
+            });
+
+            // 重新开始
+            document.getElementById('restart-btn').addEventListener('click', restart);
+        });
+    </script>
+</body>
+</html>
